@@ -1,6 +1,6 @@
 # Wedgeless history
 
-This repository was squashed for publication. The private development history had 151 commits, from 2026-11-26 to 2026-12-09, adding 136305 lines and removing 12536 (sum of per-commit insertions and deletions). The dates and subjects below are the only part of that history kept; author names and emails are not included.
+This repository was squashed for publication. The private development history had 152 commits, from 2026-11-26 to 2026-12-09, adding 136407 lines and removing 12538 (sum of per-commit insertions and deletions). The dates and subjects below are the only part of that history kept; author names and emails are not included.
 
 ## Commits (oldest first)
 
@@ -155,3 +155,4 @@ This repository was squashed for publication. The private development history ha
 - 2026-12-09  README: banner and screenshots from the demo mode (invented data)
 - 2026-12-09  README: lead with in-ear monitors over WiFi (5 GHz, a stage-only network); latency not claimed until measured
 - 2026-12-09  Phone: recommend Brave with background play (the sound goes on with the screen off); README highlights it
+- 2026-12-09  README: the multitrack player up front (files, names, where to put them); docs/HOW-TO.md recipes; Library and phone screenshots

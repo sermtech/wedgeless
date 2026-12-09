@@ -2,8 +2,8 @@
 
 ![Wedgeless](docs/images/banner.png)
 
-**An in-ear monitor (IEM) app over WiFi: your band's phones become wireless in-ear monitors, and a multitrack player sits in
-the same mix.**
+**An in-ear monitor (IEM) app over WiFi, with a multitrack player built in.** Your band's phones become wireless in-ear
+monitors, and your backing tracks play in the same mix.
 
 Wedgeless runs on one Windows PC next to your audio interface. Every musician opens a web page on their own phone, picks their
 name and gets a personal in-ear mix over the stage WiFi (5 GHz recommended). Nothing to install on the phones. The same engine plays
@@ -34,6 +34,25 @@ WebSocket fallback). The phone plays it in the browser into wired earbuds.
   the page in front while you play.
 - **Latency:** the desk shows each phone's own estimate live, so you can check your setup. The whole path from the mixer to the
   ear has not been measured yet; results and the method will be published here when it has.
+
+## Multitrack player
+
+Wedgeless plays your multitrack backing tracks from a setlist: click and guide go only to the band's ears, the other stems
+go to the house through your desk, and the leader runs the song from their phone (count-in, jump to a section, repeat, stop).
+
+- **What to import:** a folder (or ZIP) per song with one WAV or AIFF file per instrument. Any sample rate.
+- **Name the files by what they are** (`Click`, `Guide`, `Drums`, `Bass`, `Keys`, `EG`, `BGV`, `Pad`): the names set
+  each stem's role. Put the tempo and key in the folder name: `Gentle Hill 72bpm Key of G`.
+- **Where:** in your Music folder, or a folder you add on the desk's Library page. Then **Library** > **Choose a folder**.
+
+![The desk's Library page: import a song from a folder of stems](docs/images/desk-library.png)
+
+## How-to recipes
+
+Step by step, in [docs/HOW-TO.md](docs/HOW-TO.md): [first run](docs/HOW-TO.md#1-first-run),
+[set up the phones](docs/HOW-TO.md#2-set-up-the-phones), [import a multitrack song](docs/HOW-TO.md#3-import-a-multitrack-song),
+[mark the sections](docs/HOW-TO.md#4-mark-the-sections), [build a setlist and play it](docs/HOW-TO.md#5-build-a-setlist-and-play-it),
+[send the stems to the house](docs/HOW-TO.md#6-send-the-stems-to-the-house), [pads and spoken cues](docs/HOW-TO.md#7-pads-and-spoken-cues-experimental).
 
 ## What it does
 
