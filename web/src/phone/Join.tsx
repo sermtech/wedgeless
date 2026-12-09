@@ -153,7 +153,7 @@ export function Join({ onStarted }: { onStarted: () => void }) {
         {list && (
           <ul className="checks" aria-label="Before you start">
             <li><Icon n="phones" />Wired headphones plugged in. Bluetooth adds a delay.</li>
-            <li><Icon n="sun" />Keep the screen on while you play.</li>
+            <li><Icon n="sun" />Use Brave with background play on: the sound keeps going with the screen off. In other browsers, keep the screen on.</li>
             <li><Icon n="spk" />Sound starts quiet and rises on its own.</li>
           </ul>
         )}

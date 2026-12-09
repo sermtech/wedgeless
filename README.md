@@ -11,6 +11,10 @@ multitrack backing tracks (click and guide to the band's ears, stems to the hous
 
 License: [AGPL-3.0](LICENSE). A commercial license is also available; see [License](#license).
 
+> **Phones: use Brave with background play turned on.** Then the sound keeps playing with the phone's screen off and the
+> phone in a pocket (tested and working). In Brave's settings, look under Media for background play. In other browsers,
+> keep the screen on while you play.
+
 ## Why?
 
 I wanted an easy, fully featured in-ear monitor software solution with a few extras, such as multitrack playing, so I could
@@ -26,7 +30,8 @@ WebSocket fallback). The phone plays it in the browser into wired earbuds.
   you what to fix. What tends to help: WMM (voice priority) on, a fixed channel that is not a DFS channel, 20 MHz width, and no
   internet or video traffic on that network. Plan on about 8 phones per 5 GHz radio until you have tested more.
 - **Wired earbuds.** Bluetooth adds far more delay than WiFi does.
-- **Keep the phone's screen on** and the page in front while you play.
+- **Brave with background play on** keeps the sound going with the screen off. In other browsers, keep the screen on and
+  the page in front while you play.
 - **Latency:** the desk shows each phone's own estimate live, so you can check your setup. The whole path from the mixer to the
   ear has not been measured yet; results and the method will be published here when it has.
 
