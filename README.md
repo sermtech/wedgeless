@@ -11,6 +11,10 @@ multitrack backing tracks (click and guide to the band's ears, stems to the hous
 
 License: [AGPL-3.0](LICENSE). A commercial license is also available; see [License](#license).
 
+**Watch the 45-second tour** (demo mode, invented data):
+
+https://github.com/user-attachments/assets/a8ef1fd1-bdf3-41fd-98a2-410359e83d38
+
 > **Phones: use Brave with background play turned on.** Then the sound keeps playing with the phone's screen off and the
 > phone in a pocket (tested and working). In Brave's settings, look under Media for background play. In other browsers,
 > keep the screen on while you play.
