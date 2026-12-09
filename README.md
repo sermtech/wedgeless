@@ -11,7 +11,7 @@ multitrack backing tracks (click and guide to the band's ears, stems to the hous
 
 License: [AGPL-3.0](LICENSE). A commercial license is also available; see [License](#license).
 
-![Wired earbuds plugged straight into a phone on a music stand: the phone shows the musician's own mix in Wedgeless](docs/images/iem-phone-wired.jpg)
+![Professional in-ear monitors wired to a phone on a music stand through a USB-C headphone adapter: the phone shows the musician's own mix in Wedgeless](docs/images/iem-phone-pro.jpg)
 
 **Watch the 45-second tour** (demo mode, invented data):
 

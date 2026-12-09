@@ -1,6 +1,6 @@
 # Wedgeless history
 
-This repository was squashed for publication. The private development history had 154 commits, from 2026-11-26 to 2026-12-09, adding 136413 lines and removing 12538 (sum of per-commit insertions and deletions). The dates and subjects below are the only part of that history kept; author names and emails are not included.
+This repository was squashed for publication. The private development history had 155 commits, from 2026-11-26 to 2026-12-09, adding 136414 lines and removing 12539 (sum of per-commit insertions and deletions). The dates and subjects below are the only part of that history kept; author names and emails are not included.
 
 ## Commits (oldest first)
 
@@ -158,3 +158,4 @@ This repository was squashed for publication. The private development history ha
 - 2026-12-09  README: the multitrack player up front (files, names, where to put them); docs/HOW-TO.md recipes; Library and phone screenshots
 - 2026-12-09  README: the 45-second video tour (uploaded to GitHub)
 - 2026-12-09  README: an illustration of wired earbuds plugged into a phone running Wedgeless; leader screenshot without the latency figure
+- 2026-12-09  README: the illustration redone with professional in-ear monitors wired to the phone (Nano Banana 2)
