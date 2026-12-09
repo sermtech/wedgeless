@@ -1,0 +1,50 @@
+[workspace]
+members = ["crates/wl-core", "crates/wl-dsp", "crates/wl-audio", "crates/wl-server", "crates/wl-import"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+publish = false
+license = "AGPL-3.0-only"
+
+# Versions proven by the build check (docs/research/12, round 2). Build output goes outside the repo (CARGO_TARGET_DIR).
+[workspace.dependencies]
+wl-core = { path = "crates/wl-core" }
+wl-audio = { path = "crates/wl-audio", default-features = false }
+wl-import = { path = "crates/wl-import" }
+wl-dsp = { path = "crates/wl-dsp" }
+tokio = { version = "1.54", features = ["rt-multi-thread", "net", "time", "macros", "sync"] }
+axum = { version = "0.8.9", features = ["ws"] }
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "http1", "service"] }
+tower = { version = "0.5", features = ["util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem"] }
+cpal = "0.18.2"
+# 0.11.2, not 0.9.1: midir 0.9 needs alsa-sys 0.3 and cpal 0.18.2 needs alsa-sys 0.4; Cargo allows one `links = "alsa"`
+# package per graph even for Linux-only deps.
+midir = "0.11.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rtrb = "0.3.5"
+thiserror = "2"
+arrayvec = "0.7"
+bytes = "1"
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+
+# The live test server on this PC (AGENTS.md "Live server"): optimised like release, but no LTO, parallel code
+# generation and incremental builds, so a one-file change rebuilds in seconds. Ship with --release.
+[profile.live]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true

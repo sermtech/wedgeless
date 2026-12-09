@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "2026-11-29",
+  "name": "Sunday Set A",
+  "items": [
+    {
+      "id": "i1",
+      "song_id": "gentle-hill",
+      "count_in_bars": 1,
+      "start_section": null,
+      "transition": "stop",
+      "notes": ""
+    },
+    {
+      "id": "i2",
+      "song_id": "paper-boats",
+      "count_in_bars": 0,
+      "start_section": "intro",
+      "transition": "auto_next",
+      "notes": "segue from pad"
+    }
+  ]
+}

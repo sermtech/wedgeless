@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "id": "invalid-sections-overlap",
+  "title": "Gentle Hill",
+  "artist": "Sample data",
+  "key": "G",
+  "sample_rate": 48000,
+  "length_samples": 8400000,
+  "tempo_map": [
+    {
+      "at_sample": 48000,
+      "bpm": 72,
+      "ts": [
+        4,
+        4
+      ]
+    }
+  ],
+  "first_downbeat_sample": 48000,
+  "stems": [
+    {
+      "id": "click",
+      "file": "Click Track.wav",
+      "name": "Click Track",
+      "channels": 1,
+      "role": "click",
+      "group": null,
+      "default_db": 0,
+      "pan": 0,
+      "house": false
+    },
+    {
+      "id": "guide",
+      "file": "Guide.wav",
+      "name": "Guide",
+      "channels": 1,
+      "role": "guide",
+      "group": null,
+      "default_db": 0,
+      "pan": 0,
+      "house": false
+    },
+    {
+      "id": "drums",
+      "file": "Drums.wav",
+      "name": "Drums",
+      "channels": 2,
+      "role": "drums",
+      "group": "drums",
+      "default_db": 0,
+      "pan": 0,
+      "house": true
+    },
+    {
+      "id": "bass",
+      "file": "Bass.wav",
+      "name": "Bass",
+      "channels": 1,
+      "role": "bass",
+      "group": "bass",
+      "default_db": -2,
+      "pan": 0,
+      "house": true
+    },
+    {
+      "id": "keys",
+      "file": "Keys.wav",
+      "name": "Keys",
+      "channels": 2,
+      "role": "keys",
+      "group": "keys",
+      "default_db": -3,
+      "pan": 0,
+      "house": true
+    },
+    {
+      "id": "ag-2",
+      "file": "AG 2.wav",
+      "name": "AG 2",
+      "channels": 1,
+      "role": "guitar",
+      "group": "guitars",
+      "default_db": -4,
+      "pan": -0.3,
+      "house": true
+    },
+    {
+      "id": "bgv",
+      "file": "BGV.wav",
+      "name": "BGV",
+      "channels": 2,
+      "role": "vocals",
+      "group": "bgv",
+      "default_db": -6,
+      "pan": 0,
+      "house": true
+    },
+    {
+      "id": "pad",
+      "file": "Pad.wav",
+      "name": "Pad",
+      "channels": 2,
+      "role": "pad",
+      "group": "pads",
+      "default_db": -8,
+      "pan": 0,
+      "house": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "label": "Intro",
+      "start_sample": 48000,
+      "end_sample": 688000
+    },
+    {
+      "id": "verse-1",
+      "kind": "verse",
+      "label": "Verse 1",
+      "start_sample": 688000,
+      "end_sample": 1968000
+    },
+    {
+      "id": "chorus-1",
+      "kind": "chorus",
+      "label": "Chorus 1",
+      "start_sample": 848000,
+      "end_sample": 3248000
+    },
+    {
+      "id": "verse-2",
+      "kind": "verse",
+      "label": "Verse 2",
+      "start_sample": 3248000,
+      "end_sample": 4528000
+    },
+    {
+      "id": "chorus-2",
+      "kind": "chorus",
+      "label": "Chorus 2",
+      "start_sample": 4528000,
+      "end_sample": 5808000
+    },
+    {
+      "id": "bridge",
+      "kind": "bridge",
+      "label": "Bridge",
+      "start_sample": 5808000,
+      "end_sample": 7088000
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "label": "Outro",
+      "start_sample": 7088000,
+      "end_sample": 8368000
+    }
+  ],
+  "midi": {
+    "program": null
+  },
+  "source": {
+    "kind": "import",
+    "from": "fixture (sample data)",
+    "imported_at": "2026-11-26"
+  }
+}

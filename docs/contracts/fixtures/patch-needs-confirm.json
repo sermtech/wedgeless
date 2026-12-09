@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "device": {
+    "driver": "asio",
+    "input_name": "X-USB ASIO Driver (sample name)",
+    "output_name": "X-USB ASIO Driver (sample name)",
+    "block": 128
+  },
+  "inputs": [
+    {
+      "in": 1,
+      "name": "Kick",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 2,
+      "name": "Snare",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 3,
+      "name": "Hi-hat",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 4,
+      "name": "Toms",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 5,
+      "name": "Overheads",
+      "role": "other",
+      "color": null,
+      "stereo": true
+    },
+    {
+      "in": 7,
+      "name": "Bass DI",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 8,
+      "name": "Electric Gtr",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 9,
+      "name": "Acoustic Gtr",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 10,
+      "name": "Keys",
+      "role": "other",
+      "color": null,
+      "stereo": true
+    },
+    {
+      "in": 12,
+      "name": "Lead Vox",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 13,
+      "name": "BGV 1",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 14,
+      "name": "BGV 2",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 15,
+      "name": "Pastor mic",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    },
+    {
+      "in": 16,
+      "name": "Talkback",
+      "role": "other",
+      "color": null,
+      "stereo": false
+    }
+  ],
+  "outputs": [
+    {
+      "out": 1,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:drums"
+    },
+    {
+      "out": 2,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:percussion"
+    },
+    {
+      "out": 3,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:bass"
+    },
+    {
+      "out": 4,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:keys"
+    },
+    {
+      "out": 5,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:guitars"
+    },
+    {
+      "out": 6,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:bgv"
+    },
+    {
+      "out": 7,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:pads"
+    },
+    {
+      "out": 8,
+      "stereo": false,
+      "kind": "house",
+      "source": "grp:other"
+    },
+    {
+      "out": 31,
+      "stereo": true,
+      "kind": "listen",
+      "source": "solo"
+    },
+    {
+      "out": 9,
+      "stereo": false,
+      "kind": "house",
+      "source": "click"
+    }
+  ],
+  "house_delay_ms": 8
+}

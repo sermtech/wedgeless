@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "groups": [
+    {
+      "id": "drums",
+      "name": "Drums"
+    },
+    {
+      "id": "percussion",
+      "name": "Percussion"
+    },
+    {
+      "id": "bass",
+      "name": "Bass"
+    },
+    {
+      "id": "keys",
+      "name": "Keys"
+    },
+    {
+      "id": "guitars",
+      "name": "Guitars"
+    },
+    {
+      "id": "bgv",
+      "name": "Backing vocals"
+    },
+    {
+      "id": "pads",
+      "name": "Pads and FX"
+    },
+    {
+      "id": "other",
+      "name": "Other"
+    }
+  ]
+}

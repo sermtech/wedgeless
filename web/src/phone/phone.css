@@ -1,0 +1,590 @@
+/* Phone app, direction B "Friendly Volunteer": one thumb, a dark stage. Colours, spacing, corners, motion and the phone's
+   sizes come from ../tokens.css (the block marked phone). The system, in one place:
+   - type: 15 / 17 / 20 / 28 / 44 (rem, so the phone's text size scales it); figures are tabular
+   - surfaces: --well (holds a signal) < --bg (page) < --s1 (panes, rows) < --s2 (controls) < --s3 (chosen, pressed)
+   - corners: 6 inside a control, 10 a control, 14 a pane or a sheet; space: 4 / 8 / 12 / 16 / 24
+   - targets: 48 a control, 56 Play, More me, Next and sections, 64 Start listening and the leader's bar
+   - states: press = one surface step and scale .98 in 120 ms; focus = the 3 px ring of tokens.css; off = no fill, ink
+     kept readable; chosen = --s3 or the apricot ring; hover only where a pointer can hover
+   - colour: apricot = current, queued, focus, the one thing to do; green = playing, listening; red = danger; a sound's
+     own colour is a 3 px edge and its level's fill, always beside its name
+   - motion: 120 / 180 ms, transform and opacity only, off with reduced motion; no blur, no shadow on anything at rest */
+:root{
+  --surface:var(--s1);--raised:var(--s2);--ink:var(--tx);--muted:var(--mu);--accent:var(--ac);--accent-ink:var(--ac-ink);
+  --accent-soft:var(--ac-soft);--band:var(--p-band);--vol:var(--p-vol);--good:var(--ok);--bad:var(--p-bad);
+  --font:ui-rounded,"SF Pro Rounded","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+/* no pull to refresh: a finger that drags down on the stage must not reload the page and cut the sound */
+html,body,#root{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:var(--p-f2);line-height:1.35;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app,.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.screen{padding-top:env(safe-area-inset-top)}
+.app>.screen{position:relative;inset:auto;flex:1;min-height:0}
+.tabs+.screen{padding-top:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px;overscroll-behavior:contain}
+
+/* ---- words */
+h2.t{font-size:var(--p-f4);line-height:1.15;font-weight:750;text-wrap:balance;letter-spacing:-.01em;margin:8px 0 4px}
+h3.sec{font-size:var(--p-f2);line-height:1.25;font-weight:700;margin:24px 0 8px}
+h3.sec small{display:block;font-size:var(--p-f1);font-weight:500;color:var(--muted)}
+.scroll>h3.sec:first-child,.sheet h2+h3.sec{margin-top:8px}
+p.sub{margin:0 0 16px;color:var(--muted)}
+.hint{margin:8px 0 0;font-size:var(--p-f1);color:var(--muted)}.hint.ctr{text-align:center}
+.lead{color:var(--ink);font-size:var(--p-f2)}
+.err,.sheet p.err{color:var(--bad);margin:8px 0 0;font-size:var(--p-f1)}
+.warnnote{margin:12px 0 0;padding:10px 12px;border-radius:var(--r2);background:var(--warn-soft);color:var(--warn-tx);font-size:var(--p-f1)}
+.sample{font-size:13px;font-weight:600;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r1);padding:0 5px;margin-left:4px}
+
+/* ---- the parts every screen shares */
+.card{background:var(--surface);border-radius:var(--r3);padding:12px}
+.btn{min-height:var(--p-h2);width:100%;border-radius:var(--r3);padding:8px 16px;font-size:var(--p-f3);line-height:1.2;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-wrap:balance;background:var(--accent);color:var(--accent-ink);transition:transform var(--fast) var(--ease)}
+.btn.alt{background:var(--raised);color:var(--ink);font-weight:600;font-size:var(--p-f2)}
+.btn.danger{background:var(--red-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--red)}
+.btn:disabled,.btn[aria-disabled=true]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);cursor:not-allowed}
+.btn:active,.iconbtn:active,.mute:active,.seg button:active,.tabs button:active,.name:active,.jbtn:active,.lends button:active,.lplay:active,.lbtn:active,.who:active{transform:scale(.98)}
+.btn.alt:active,.iconbtn:active,.mute:active,.jbtn:active,.lends button:active,.lbtn:active{background-color:var(--s3)}
+.btn[aria-disabled=true]:active,.btn:disabled:active{transform:none;background:none}
+.stack{display:flex;flex-direction:column;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:block;font-weight:700;margin:4px 0 8px}
+input.txt,select.txt{width:100%;min-height:var(--p-h2);border-radius:var(--r2);border:0;box-shadow:inset 0 0 0 2px var(--edgeline);background:var(--well);color:var(--ink);font:inherit;font-size:var(--p-f3);padding:0 14px}
+input.txt::placeholder{color:var(--ph)}
+input.txt[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--bad)}
+form .btn{margin-top:12px}
+.checklist{color:var(--muted);padding-left:20px;margin:0 0 16px}.checklist li{margin:6px 0}
+
+/* ---- join: who are you */
+.jhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:var(--p-f2);flex:none}
+/* the server this phone found: a quiet green dot and its name, at the top right */
+.jsrv{display:flex;align-items:center;gap:6px;min-width:0;font-size:var(--p-f1);font-weight:600;color:var(--muted)}
+.jsrv span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.join h2.t{margin-top:16px}
+.join .scroll{padding:0 16px 16px}
+.jempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:32px 0 8px;color:var(--muted)}
+.jempty b{color:var(--ink);font-size:var(--p-f3)}
+.jeico{width:72px;height:72px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--mu);margin-bottom:8px}
+.jeico svg{width:36px;height:36px}
+.jlook{display:flex;align-items:center;gap:8px;font-size:var(--p-f1);margin-top:8px}
+.jdot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:lpulse 1.6s steps(2,start) infinite}
+.spin{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 3px oklch(1 0 0 / .18);border-top:3px solid currentColor;flex:none;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.busyline{display:flex;align-items:flex-start;gap:12px}.busyline .spin{margin-top:2px;color:var(--accent)}
+.brand .mark{width:32px;height:32px;border-radius:var(--r2);background:var(--accent);display:grid;place-items:center;color:var(--accent-ink)}
+.brand .mark svg{width:20px;height:20px}
+.names,.setlist{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0;margin:0}
+.name{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 12px;border-radius:var(--r3);background:var(--surface);text-align:left;width:100%;transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.name[aria-checked=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.name .who2{flex:1;min-width:0}
+/* chosen: the tick takes the place of the word at the right; a name another phone holds goes quiet */
+.name .tick{display:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);place-items:center;flex:none}
+.name .tick svg{width:20px;height:20px;stroke-width:2.6}
+.name[aria-checked=true] .tick{display:grid}
+.name[aria-checked=true]:not(.busy) .st{display:none}
+.name.busy .av{opacity:.45}.name.busy .n{color:var(--muted)}
+.name.busy[aria-checked=true]{background:var(--surface);box-shadow:inset 0 0 0 2px var(--warn)}.name.busy .tick{display:none}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:var(--p-f3);color:oklch(0.2 0.03 245);flex:none}
+.name .n{font-size:var(--p-f3);font-weight:700;display:block;line-height:1.15;overflow-wrap:anywhere}
+.name .r{font-size:var(--p-f1);color:var(--muted);display:block}
+.name .st{margin-left:auto;font-size:var(--p-f1);font-weight:600;color:var(--warn-tx);text-align:right;max-width:112px;line-height:1.2;flex:none}
+.name .st.free{color:var(--ok-tx)}
+.checks{display:flex;flex-direction:column;gap:8px;margin:20px 0 4px;padding:12px 0 0;list-style:none;border-top:1px solid var(--line)}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:var(--p-f1);color:var(--muted)}
+.checks svg{width:20px;height:20px;color:var(--mu)}
+/* the one thing to do, with what it needs right above it: at the thumb, and above the keyboard while typing */
+.startbar{padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-radius:var(--r3) var(--r3) 0 0}
+.startbar .pw{margin-bottom:12px}.startbar .pw .hint{margin-top:6px}
+.startbar label.f{margin:0 0 6px}
+.btn.start{min-height:var(--p-h3)}
+.err.ctr{text-align:center}
+.startbar .hint,.startbar .err{min-height:1.35em}
+details.srv{margin:12px 0 4px;color:var(--muted);font-size:var(--p-f1)}
+details.srv summary{min-height:var(--p-h1);display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;border-radius:var(--r2)}
+details.srv summary::-webkit-details-marker{display:none}
+details.srv summary svg{width:20px;height:20px;transition:transform var(--base) var(--ease)}
+details.srv[open] summary svg{transform:rotate(180deg)}
+details.srv[open] summary{margin-bottom:8px}
+.server{display:flex;gap:12px;align-items:center}
+.server .ic{width:48px;height:48px;border-radius:var(--r2);background:var(--ok-soft);color:var(--ok-tx);display:grid;place-items:center;flex:none}
+.server b{display:block;overflow-wrap:anywhere}.server span.s{color:var(--muted);font-size:var(--p-f1);display:block;overflow-wrap:anywhere}
+.server>div:last-child{min-width:0}
+.tiles .btn{flex-direction:column;gap:6px;min-height:76px;padding:10px 8px;font-size:var(--p-f1)}
+.sheet .card{background:var(--bg)}
+
+/* ---- the two tabs of a leader's phone */
+.tabs{display:flex;gap:2px;margin:calc(6px + env(safe-area-inset-top)) 12px 6px;padding:2px;border-radius:var(--r2);background:var(--well);flex:none}
+.tabs button{flex:1;min-height:var(--p-h1);border-radius:8px;font-weight:700;font-size:var(--p-f1);color:var(--muted);transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.tabs button[aria-selected=true]{background:var(--s3);color:var(--ink)}
+
+/* ---- my mix: the top line */
+.mtop{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+.who{flex:1;min-width:0;min-height:var(--p-h1);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;border-radius:var(--r2);padding:0 4px;transition:transform var(--fast) var(--ease)}
+.who b{font-size:var(--p-f3);line-height:1.15;font-weight:750;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who b.long{font-size:var(--p-f2)}
+.chipline{display:flex;flex-wrap:wrap;height:1.3em;overflow:hidden;align-items:center;gap:0 6px;max-width:100%;font-size:var(--p-f1);line-height:1.3;font-weight:600;color:var(--ok-tx);white-space:nowrap}
+/* one line: when the name's column is narrow the delay leaves first, then the sun; the word always stays */
+.chipline .hw{flex:none}.chipline>*{height:1.3em;display:flex;align-items:center}
+.chipline small{font-size:inherit;font-weight:500;color:var(--muted);flex:none}
+/* the screen may lock: one small sun in the warning colour; the sentence is in the Connection sheet */
+.chipline em{display:grid;flex:none;color:var(--warn-tx)}.chipline em svg{width:18px;height:18px}
+.cdot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.who.warn .chipline{color:var(--warn-tx)}.who.warn .cdot{background:var(--warn)}
+.iconbtn{width:var(--p-h1);height:var(--p-h1);border-radius:var(--r2);background:var(--surface);display:grid;place-items:center;position:relative;flex:none;overflow:hidden;transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.iconbtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+/* the hold fills with time, so it runs linear; let go and it empties at once */
+.iconbtn .ring{position:absolute;inset:0;background:oklch(0.5 0.12 62 / .55);transform-origin:bottom;transform:scaleY(0)}
+.iconbtn.hold .ring{transform:scaleY(1);transition:transform .7s linear}
+.iconbtn.word{width:auto;display:flex;align-items:center;gap:6px;padding:0 12px 0 10px;font-size:var(--p-f1);font-weight:600;white-space:nowrap}
+.mbody{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+/* locked: said over the top of the list, which cannot be touched now, so nothing moves; the list goes quiet behind it */
+.lockstrip{position:absolute;z-index:3;left:12px;right:12px;top:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r2);background:var(--accent);color:var(--accent-ink);font-size:var(--p-f1);font-weight:700;line-height:1.2}
+.locked .fader,.locked .act{pointer-events:none}
+.locked .mcols{opacity:.45}.locked .vol{opacity:.6}
+/* the first visit's helping line: in the flow above the list, for that whole visit, so it covers nothing and nothing moves */
+.coach{margin:4px 0 4px;padding:10px 12px;border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:var(--p-f1);line-height:1.25}
+
+/* ---- my mix: the song, then my own sound */
+.mcol-a .card{margin-bottom:8px}
+/* the song: one line of words over a thin strip, the same height stopped and playing (66 px) */
+.nwcard{position:relative;padding:6px 10px 8px;min-height:66px}
+.nwrow{display:flex;align-items:baseline;gap:8px;margin:0 2px 4px}
+.nwt{flex:1;min-width:0;font-size:var(--p-f2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nwstate{flex:none;max-width:60%;font-size:var(--p-f1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nwstate.playing,.nwstate.looping,.nwstate.vamping{color:var(--ok-tx)}.nwstate.count_in{color:var(--warn-tx)}
+.nwnone{color:var(--muted);font-size:var(--p-f1);line-height:52px}
+.nwnote{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:var(--r3);background:var(--s3);font-size:var(--p-f1);line-height:1.25;transition:opacity var(--base)}
+.nwnote svg{color:var(--info)}
+.nwnote.bad{background:var(--red-soft);box-shadow:inset 0 0 0 2px var(--red)}.nwnote.bad svg{color:var(--red-tx)}
+@starting-style{.nwnote{opacity:0}}
+.hero{padding:10px 12px}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.balside{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+.balside b{font-size:var(--p-f3);line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.balside span{font-size:var(--p-f1);color:var(--muted);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.balside.band{justify-content:flex-end}
+.balside.me b{color:var(--ac-hi)}.balside.band b{color:var(--band)}
+/* one bar for the two: the apricot part is my share, the rest the band's; More me is seen to move the line */
+.baltrack{grid-column:1/-1;position:relative;height:10px;border-radius:5px;background:var(--p-band-soft);overflow:hidden}
+.baltrack i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transition:transform var(--base) var(--ease)}
+.baltrack em{position:absolute;inset:0;transition:transform var(--base) var(--ease)}
+.baltrack em::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:var(--ink)}
+.mebtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin-top:10px}
+.mebtns .btn{min-height:var(--p-h2);padding:8px}
+.mebtns .more{font-size:var(--p-f3);font-weight:800}
+.hero .hint.todo{color:var(--warn-tx)}
+.eng{min-height:var(--p-h1);margin-top:16px;background:none;box-shadow:inset 0 0 0 1px var(--edgeline);font-size:var(--p-f1)}
+.engh{text-align:center;margin:6px 0 4px}
+
+/* ---- my mix: every sound, as rows of one console */
+/* Compact rides on the line of the first group's heading, at its right end: the list starts right under my own sound */
+.mixwrap{position:relative}
+.mixhead{position:absolute;z-index:1;right:0;top:0}
+.mixlist>.group:first-child>.ghead{padding-right:6.4rem}
+.compactbtn{width:5.9rem;min-height:var(--p-h1);padding:0;font-size:var(--p-f1);border-radius:var(--r2);background:var(--surface)}
+.compactbtn[aria-pressed=true]{background:var(--s3);box-shadow:inset 0 0 0 2px var(--ac-line)}
+.group{margin-bottom:4px}
+.ghead{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--p-h1);padding:0 4px;text-align:left}
+.ghead b{font-size:var(--p-f2);flex:1 1 auto;min-width:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* when the line is too narrow (large text) the count gives way first, then the name is cut with dots */
+.ghead small{color:var(--muted);font-size:var(--p-f1);flex:0 1000 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.ghead .chev{color:var(--muted);display:grid;transition:transform var(--base) var(--ease)}
+.group.shut .chev{transform:rotate(-90deg)}
+.rico{width:28px;height:28px;display:grid;place-items:center;flex:none}
+.rico svg{width:22px;height:22px}
+.gbody{display:flex;flex-direction:column;gap:4px}
+.crow{background:var(--surface);border-radius:var(--r2);padding:2px 6px 8px 10px;box-shadow:inset 3px 0 0 var(--c,var(--line))}
+.crow .c1{display:flex;align-items:center;gap:8px;min-height:var(--p-h1)}
+.crow .nm{flex:1;min-width:0;min-height:var(--p-h1);display:flex;align-items:center;gap:8px;text-align:left}
+.crow .nm b{flex:1;min-width:0;font-size:var(--p-f2);line-height:1.2;font-weight:700;display:flex;align-items:center;gap:8px}
+.crow .nm .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.crow .nm>span{flex:none;font-size:var(--p-f1);color:var(--muted)}
+.metag{flex:none;font-size:var(--p-f1);font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:var(--r1);padding:0 6px;line-height:20px}
+.mute{width:var(--p-h1);height:var(--p-h1);border-radius:var(--r2);background:var(--raised);display:grid;place-items:center;flex:none;transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.mute.word{width:auto;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:var(--p-f1);font-weight:600;white-space:nowrap}
+/* muted: a dark red with light ink, so it reads as off and never as the panic */
+.mute[aria-pressed=true]{background:var(--red-soft);color:oklch(0.94 0.04 25);box-shadow:inset 0 0 0 2px oklch(0.6 0.17 26)}
+.crow.mutedrow .nm b,.crow.mutedrow .nm>span{color:var(--muted)}.crow.mutedrow .ffill{background:var(--s3)}.crow.mutedrow .fthumb{background:var(--muted)}
+.det{font-size:var(--p-f1);color:var(--muted);padding:2px 4px 2px 0}
+.det .srow{border-top:0}
+.detline{margin:4px 0 0}
+
+/* the level: a well, the sound's colour up to the cap, and a cap a thumb can hold; the meter runs right under it */
+.fader{position:relative;height:var(--p-h1);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--p:0;--th:32px}
+.fader.big{height:var(--p-h1);--th:44px}
+.ftrack{position:absolute;left:0;right:0;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.fader.big .ftrack{height:20px;margin-top:-10px;border-radius:10px}
+.ffill{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--c,var(--accent));width:calc(var(--p) * (100% - var(--th)) + var(--th) / 2)}
+.fthumb{position:absolute;top:50%;width:var(--th);height:36px;margin-top:-18px;border-radius:var(--r2);background:var(--ink);left:calc(var(--p) * (100% - var(--th)));transition:transform var(--fast) var(--ease)}
+.fthumb::after{content:"";position:absolute;left:50%;top:9px;bottom:9px;width:2px;margin-left:-1px;border-radius:1px;background:oklch(0.45 0.02 250)}
+.fader.big .fthumb{height:44px;margin-top:-22px}
+.fader:active .fthumb{transform:scale(1.08)}
+.fader.off{cursor:default}
+.fzone{position:absolute;top:0;bottom:0;right:0;left:calc(var(--cap) * (100% - var(--th)) + var(--th) / 2);background:var(--bg);border-left:2px solid var(--edgeline)}
+.meter{height:4px;border-radius:2px;background:var(--well);overflow:hidden}
+/* the bar is its full width always and the level is a transform: a meter push lays out nothing (ui.tsx Meter) */
+.meter i{display:block;height:100%;width:100%!important;background:var(--c,var(--muted));transform-origin:left;transform:scaleX(0);transition:transform .09s linear}
+.meter i.hot{background:var(--warn)}
+/* compact list (the owner): one short row per sound, so a song with many tracks stays quick to scan */
+.mixlist.compact .crow{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:2px 6px 2px 10px}
+.mixlist.compact .crow .c1{display:contents}
+.mixlist.compact .crow .nm{grid-column:1}
+.mixlist.compact .crow .nm b{font-size:var(--p-f1)}
+.mixlist.compact .crow .nm .cn{display:block;white-space:nowrap}
+.mixlist.compact .crow .nm>span{display:none}
+/* the meter stays, as a hair under the level's track */
+.mixlist.compact .crow .clev{position:relative}.mixlist.compact .crow .meter{position:absolute;left:0;right:0;bottom:2px;height:3px}
+.mixlist.compact .crow .clev{grid-column:2;grid-row:1;min-width:0}
+.mixlist.compact .crow .mute{grid-column:3;grid-row:1}
+.mixlist.compact .crow .det{grid-column:1/-1}
+
+/* ---- my mix: the dock under the thumb - the jumps to every part of the mix, then the volume */
+.dock{position:relative;flex:none;padding:6px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface)}
+/* a refusal floats just above the dock, through which a finger still reaches the faders */
+.dock>.err{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(100% + 8px);margin:0;padding:12px 14px;border-radius:var(--r2);background:var(--p-bad-soft);box-shadow:inset 0 0 0 2px var(--red);color:var(--ink);font-size:var(--p-f2);pointer-events:none}
+.jump{display:flex;gap:6px;margin:0 -12px 6px;padding:0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jbtn{display:flex;align-items:center;gap:8px;min-height:var(--p-h1);padding:0 12px;white-space:nowrap;border-radius:var(--r2);background:var(--raised);font-size:var(--p-f1);font-weight:600;flex:0 0 auto;transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.jbtn::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c,var(--muted))}
+/* the volume on one line: its name and word, the level, the shield of the safe limit; the output meter under the level */
+.vol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}
+.vol .dl{display:flex;flex-direction:column;justify-content:center;width:5.6rem;min-height:var(--p-h1);overflow:hidden;line-height:1.15;white-space:nowrap}
+.vol .dl b{font-size:var(--p-f2)}.vol .dl span{font-size:var(--p-f1);color:var(--muted)}
+.vol .dl em{font-style:normal;font-weight:700;color:var(--warn-tx)}
+.vol .meter{grid-column:2}
+.vol .dr{display:flex;align-items:center;gap:8px}
+.vol .dr .fader{flex:1;min-width:0}
+/* the ceiling, calmly: the track ends at a small shield, and one quiet line says whose limit it is */
+.vcap{display:grid;color:var(--muted)}.vcap svg{width:20px;height:20px}
+.vol .meter{margin-right:28px}
+
+/* ---- sheets */
+.layer{position:absolute;inset:0;display:none;z-index:20}.layer.on{display:flex}
+.scrim{position:absolute;inset:0;background:oklch(0.1 0.01 245 / .66);transition:opacity var(--base) ease}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:var(--r3) var(--r3) 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.sheet:focus{outline:0}
+@starting-style{.sheet{transform:translateY(100%)}.scrim{opacity:0}}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 8px}
+/* a sheet that can be closed is dragged down by its top: the handle is easier to see, and the browser leaves the drag alone */
+.sheet.drags .grab{background:var(--edgeline);touch-action:none}.sheet.drags>h2{touch-action:none}
+.sheet.drags .grab::before{content:"";position:absolute;left:0;right:56px;top:0;height:24px}
+.sheet h2{font-size:var(--p-f3);font-weight:750;margin:4px 48px 12px 0;line-height:1.2;min-height:32px;display:flex;align-items:center}
+.sheet p{color:var(--muted);margin:0 0 12px}.sheet p.lead{color:var(--ink)}
+.sheet h2+.srow,.sheet form>label.f:first-child{border-top:0;margin-top:0}
+.sheet .sx{position:absolute;top:8px;right:8px;width:var(--p-h1);height:var(--p-h1);display:grid;place-items:center;border-radius:var(--r2);color:var(--muted)}
+.sheet.full{top:0;max-height:100%;border-radius:0;padding-top:calc(10px + env(safe-area-inset-top))}
+.sheet .stop{margin-top:24px}
+.srow{display:flex;align-items:center;gap:12px;min-height:var(--p-h2);padding:6px 0;border-top:1px solid var(--line);justify-content:space-between;width:100%;text-align:left}
+.srow>span:first-child,.srow>b:first-child{flex:1;min-width:0}
+.srow b{font-weight:700;display:block}.srow span.d{font-size:var(--p-f1);color:var(--muted);display:block}.srow .val{flex:none;max-width:62%;font-weight:700;text-align:right}
+.sw{width:56px;height:32px;border-radius:16px;background:var(--well);box-shadow:inset 0 0 0 2px var(--edgeline);position:relative;flex:none;transition:background-color var(--base)}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform var(--base) var(--ease)}
+[aria-checked=true]>.sw{background:var(--ok-soft);box-shadow:inset 0 0 0 2px var(--ok)}[aria-checked=true]>.sw::after{transform:translateX(24px)}
+/* one of a few: a ring that fills, never a switch */
+.rdo{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--edgeline);flex:none;display:grid;place-items:center}
+.rdo::after{content:"";width:14px;height:14px;border-radius:50%;background:transparent}
+[aria-checked=true]>.rdo{box-shadow:inset 0 0 0 2px var(--accent)}[aria-checked=true]>.rdo::after{background:var(--accent)}
+[aria-disabled=true]>.rdo{opacity:.5}
+.seg{display:flex;gap:2px;margin-bottom:12px;padding:2px;border-radius:var(--r2);background:var(--well)}
+.seg button{flex:1;min-width:0;min-height:var(--p-h1);border-radius:8px;font-weight:600;font-size:var(--p-f1);color:var(--muted);transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.seg button[aria-checked=true]{background:var(--s3);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ac-line)}
+.gap24{height:24px}
+.goline{margin:0 0 12px;font-size:var(--p-f3);color:var(--ink)}
+/* Go now: a 500 ms hold, filled as time passes (linear); it empties at once when the finger leaves */
+.gobtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--p-h2);padding:4px 12px;border-radius:var(--r3);background:var(--raised);box-shadow:inset 0 0 0 2px var(--accent);color:var(--ink);font-size:var(--p-f2);line-height:1.15;font-weight:700}
+.gobtn .goring{position:absolute;inset:0;background:oklch(0.6 0.12 62 / .7);transform-origin:left;transform:scaleX(0);transition:transform var(--fast) var(--ease)}
+.gobtn.hold .goring{transform:scaleX(1);transition:transform .5s linear}
+.gobtn[aria-disabled=true]{box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);cursor:not-allowed}
+.lqlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.lqlist li{display:flex;align-items:center;gap:12px;font-weight:600}.lqlist li>span{flex:1;min-width:0}.lqlist .btn{width:auto;flex:none;min-height:var(--p-h1)}
+.msgready{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.msgready button{min-height:var(--p-h1);padding:0 14px;border-radius:var(--r2);background:var(--raised);font-size:var(--p-f1);font-weight:600}
+.sheet>.btn{margin-top:12px}.sheet>.btn.stop{margin-top:24px}
+.msgready button[aria-pressed=true]{background:var(--s3);box-shadow:inset 0 0 0 2px var(--ac-line)}
+/* a message from the desk or the leader: over the top of the screen, the one thing to read; it moves nothing */
+.msgpop{position:absolute;z-index:30;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));padding:12px 16px;border-radius:var(--r3);background:var(--accent);color:var(--accent-ink);display:flex;flex-direction:column;gap:2px;transition:transform var(--base) var(--ease),opacity var(--base)}
+/* it lies over the song or the now card, which nobody presses: the lock, Settings and the two tabs stay in reach, and on
+   the leader's player its words are smaller, so the longest message (80 characters) stays off the endings (on a short
+   phone it starts over the tabs for that) */
+.app:has(.tabs) .msgpop{top:calc(60px + env(safe-area-inset-top))}
+.app:has(.leader2) .msgpop .mtxt{font-size:var(--p-f3)}
+.app:has(.tabs):has(.mix) .msgpop{top:calc(124px + env(safe-area-inset-top))}
+@starting-style{.msgpop{opacity:0;transform:translateY(-8px)}}
+.msgpop .mtxt{font-size:var(--p-f4);line-height:1.15;font-weight:800;overflow-wrap:anywhere}
+.msgpop .mfrom{font-size:var(--p-f1);font-weight:600}
+
+/* ---- the song's strip: sections as tinted areas with their edge and name, the bars, the playhead */
+.lwave{margin:0}
+.lwbox{position:relative;height:56px;border-radius:var(--r2);background:var(--well);overflow:hidden}
+.lwave.ro .lwbox{height:max(26px,1.6rem);border-radius:var(--r1)}.lwave.ro .lwslabel{display:none}.lwave.ro .lwhead{inset:0}
+.lwsec{position:absolute;top:0;bottom:0;background:var(--tint);box-shadow:inset 2px 0 0 var(--edge);container-type:inline-size;overflow:hidden}
+.lwsec.now{box-shadow:inset 2px 0 0 var(--edge),inset 0 3px 0 var(--accent)}
+.lwslabel{position:absolute;left:6px;top:3px;font-size:var(--p-f1);line-height:1.1;font-weight:700;white-space:nowrap;color:var(--ink)}
+.lwslabel .short{display:none}
+@container (max-width:84px){.lwslabel .full{display:none}.lwslabel .short{display:inline}}
+@container (max-width:26px){.lwslabel{display:none}}
+.lwbarsarea{position:absolute;left:0;right:0;top:20px;bottom:0;pointer-events:none}
+.lwave.ro .lwbarsarea{top:0}
+.lwbarsarea svg{position:absolute;inset:0;width:100%;height:100%}
+/* each bar in its section's hue (grey outside every section): dim ahead of the playhead, full behind it, as on the desk */
+.lwbarsarea svg:not(.lwplay){opacity:.42}
+.lwbarspath{fill:var(--edge,oklch(0.82 0.016 250))}
+.lwmid{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.lwhead{position:absolute;inset:-20px 0 0 0;box-shadow:inset 2px 0 0 var(--ink);pointer-events:none}
+.lwnone{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--p-f1);color:var(--muted)}
+.lwtime{font-size:var(--p-f1);font-weight:600;color:var(--ink)}
+.lwtime.lwover{position:absolute;right:4px;bottom:3px;padding:0 6px;border-radius:var(--r1);background:oklch(0.165 0.018 250 / .88)}
+.lwstale{position:absolute;left:6px;bottom:3px;padding:0 6px;border-radius:var(--r1);font-size:var(--p-f1);font-weight:700;color:var(--warn-tx);background:oklch(0.2 0.02 250 / .92)}
+.lwrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.wskip{min-height:var(--p-h1);min-width:72px;border-radius:var(--r2);background:var(--raised);font-weight:600}
+.wskip[aria-disabled=true]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+
+/* ---- the leader's player: now, the endings, the timeline, the queue, where a jump lands, the sections, the bar */
+.leader2{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
+/* a phone held upright, top to bottom: what plays (read) with Play / the endings right under it, the timeline, the queue,
+   where a jump lands, the sections, the bar. What stops sound is never beside what is pressed often (PLAN-PLAYER section
+   6). The now card has one height, whatever the song, so the endings keep their place over a start and a song change;
+   spare height goes to the tiles and the timeline (to 112 px), and the last tile touches the bar */
+.lgrid{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.lmain,.lside-a{display:contents}
+.c-now{grid-area:now;flex:none;min-width:0;display:flex}.c-ends{grid-area:ends;flex:none;min-width:0}
+.c-strip{grid-area:strip;flex:1 0 56px;max-height:112px;position:relative;min-width:0}.c-queue{grid-area:queue;flex:none;min-width:0}
+.c-strip .lwave,.c-strip .lwbox{height:100%}
+.c-land{grid-area:land;flex:none;position:relative;display:flex;gap:8px;min-width:0}.c-sections{grid-area:sections;flex:1 1 auto;position:relative;min-height:var(--p-h2);min-width:0;display:flex;flex-direction:column}
+.c-bar{grid-area:bar;flex:none;min-width:0}.c-side{display:none}
+/* no song: no timeline, and no gap where it would be */
+.c-strip:empty{display:none}
+/* now: the state in its colour (green plays, yellow counts in), the title, the clock as the largest figure on the screen,
+   then the section that plays with its progress and what comes after it */
+.lnow{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;background:var(--surface);border-radius:var(--r3);padding:8px 12px 10px 16px;box-shadow:inset 4px 0 0 var(--edgeline)}
+.lnow.playing,.lnow.looping,.lnow.vamping{box-shadow:inset 4px 0 0 var(--ok)}
+.lnow.count_in,.lnow.click{box-shadow:inset 4px 0 0 var(--warn)}
+.lstate{display:flex;align-items:center;gap:8px;font-size:var(--p-f1);line-height:1.3;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--edgeline);flex:none}
+.lnow.playing .lstate,.lnow.looping .lstate,.lnow.vamping .lstate{color:var(--ok-tx)}
+.lnow.playing .ldot,.lnow.looping .ldot,.lnow.vamping .ldot{background:var(--ok)}
+.lnow.count_in .lstate,.lnow.click .lstate{color:var(--warn-tx)}
+.lnow.count_in .ldot,.lnow.click .ldot{background:var(--warn);animation:lpulse 1s steps(2,start) infinite}
+@keyframes lpulse{50%{opacity:.3}}
+/* room for a title of two lines, so a longer name moves nothing */
+.lnowmain{display:flex;align-items:center;gap:12px;min-height:calc(2.3 * var(--p-f3) + 1.35 * var(--p-f1) + 2px)}
+.lnowtitle{flex:1;min-width:0}
+.lnow h2.t{margin:0;font-size:var(--p-f3);line-height:1.15;letter-spacing:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:auto}
+.lnow h2.t.long{font-size:var(--p-f2)}
+.lnow .sub{margin:2px 0 0;font-size:var(--p-f1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lclock{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.lclock b{font-size:var(--p-clock);font-weight:750;letter-spacing:-.02em}
+.lclock span{font-size:var(--p-f1);color:var(--muted);margin-top:2px}
+.lnowsec{display:flex;align-items:center;gap:8px;margin-top:6px;min-height:24px}
+.lnowsec::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--edge,var(--edgeline));flex:none}
+.lnsname::after{content:attr(data-label);font-size:var(--p-f2);font-weight:800;white-space:nowrap}
+.lnsbar{flex:1;min-width:24px;height:6px;border-radius:3px;background:var(--well);overflow:hidden}
+.lnsbar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+/* a section whose start and end this phone does not know: no bar that would never fill */
+.lnowsec.nospan .lnsbar,.lnowsec.none{visibility:hidden}
+.lnsnext{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnsnext::after{content:attr(data-label);font-size:var(--p-f1);color:var(--muted)}
+/* Play and the endings: one row, one height, so a start moves nothing under a finger */
+.c-ends{height:max(var(--p-h2),3.5rem)}
+.lplay{width:100%;height:100%;border-radius:var(--r3);background:var(--accent);color:var(--accent-ink);font-size:var(--p-f3);font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--fast) var(--ease)}
+.lplay svg.i,.lends .go svg.i{fill:currentColor}
+.lplay[aria-disabled=true]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);cursor:not-allowed}
+.lends{display:flex;gap:8px;height:100%}
+.lends button{flex:1;min-width:0;border-radius:var(--r3);background:var(--raised);font-size:var(--p-f2);font-weight:700;line-height:1.15;padding:2px 8px;text-wrap:balance;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.lends.three button{font-size:var(--p-f1)}
+.lends button.go{background:var(--accent);color:var(--accent-ink)}
+.lends button.back{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+/* what the engine refused, over the waveform: it is read, it moves nothing, and a tap goes through it */
+.c-strip>.err{position:absolute;inset:0;z-index:2;margin:0;padding:4px 12px;display:flex;align-items:center;border-radius:var(--r2);background:var(--p-bad-soft);box-shadow:inset 0 0 0 2px var(--red);color:var(--ink);font-size:var(--p-f1);line-height:1.2;pointer-events:none}
+/* the queue: an empty outline while nothing waits, the apricot band with its edge when something does */
+.lqueue{height:var(--p-h1);display:flex;align-items:stretch;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r2);overflow:hidden}
+.lqueue.some{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.qidle{flex:1;align-self:center;margin:0;padding:0 12px;font-size:var(--p-f1);line-height:1.2;color:var(--muted);text-wrap:balance}
+.qidle:has(.qhint) .qempty::after{content:"."}
+.lqueue .qtext{flex:1;align-self:center;min-width:0;padding:0 8px 0 14px;font-size:var(--p-f1);line-height:1.2;font-weight:700;color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lqueue .qmore{flex:none;min-width:var(--p-h1);font-weight:800;color:var(--ink);background:oklch(1 0 0 / .06)}
+.lqueue .qbtn{flex:none;min-width:84px;max-width:130px;margin-left:2px;padding:0 12px;background:oklch(1 0 0 / .12);font-size:var(--p-f1);line-height:1.15;font-weight:700}
+.lqueue .qbtn:active,.lqueue .qmore:active{background:var(--s3)}
+/* one of two, as one switch: a well with the chosen half raised (a setting, so it is not apricot-filled) */
+.lland{flex:1;min-width:0;display:flex;gap:2px;padding:2px;border-radius:var(--r2);background:var(--well)}
+.lland button{flex:1;min-width:0;min-height:var(--p-h1);border-radius:8px;font-size:var(--p-f1);font-weight:600;line-height:1.15;color:var(--muted);padding:0 6px;transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.lland button[aria-checked=true]{background:var(--s3);color:var(--ink)}
+.llock{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:var(--r2);background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--ac-line);font-size:var(--p-f1);line-height:1.15}
+.llock svg{width:22px;height:22px;color:var(--accent)}
+.lmix{display:none}
+/* the line over the grid names the song the grid still shows while a song change waits a second */
+.lgridlabel{position:absolute;left:0;right:0;top:0;z-index:2;margin:0;padding:4px 12px;border-radius:var(--r2);pointer-events:none;background:oklch(0.2 0.02 250 / .95);font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lno{flex:1;margin:0;padding:8px 14px;min-height:var(--p-h2);display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.lsecwrap{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:var(--edgeline) transparent}
+/* the launcher: one tile a section - its colour edge, its name, its length; the one that plays is apricot and fills with
+   its own progress, the queued one wears the ring and NEXT. Rows are 56 and never change with the state */
+.lsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(64px,1fr);gap:6px;height:100%;align-content:stretch}
+/* no empty cell: the last tile takes what is left of its row */
+.lsec:not(.many):not(.three) .lsecbtn:last-child:nth-child(odd){grid-column:span 2}
+.lsec.many,.lsec.three{grid-auto-rows:minmax(var(--p-h2),auto);height:auto;min-height:100%}
+.lsec.many .lsecbtn:last-child:nth-child(3n+1),.lsec.three .lsecbtn:last-child:nth-child(3n+1){grid-column:span 3}
+.lsec.many .lsecbtn:last-child:nth-child(3n+2),.lsec.three .lsecbtn:last-child:nth-child(3n+2){grid-column:span 2}
+/* from 9 sections the tiles stand three abreast, the length under the name, so a 10-section song fits a 360x740 phone
+   and a 14-section one a 390x844 phone without scrolling (from 15 the names are the short ones, as before) */
+.lsec.many,.lsec.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lsec.many .lsecbtn,.lsec.three .lsecbtn{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding-left:10px}
+.lsec.many .lsb,.lsec.three .lsb{flex:none;max-width:100%}
+.lsec.many .lsb{display:block;white-space:nowrap;text-overflow:ellipsis}
+.lsecbtn{position:relative;display:flex;align-items:center;gap:6px;min-height:var(--p-h2);border-radius:var(--r2);background-color:var(--surface);background-image:linear-gradient(var(--tint,transparent),var(--tint,transparent));box-shadow:inset 4px 0 0 var(--edge,var(--line));
+  font-size:var(--p-f2);font-weight:700;line-height:1.15;padding:4px 8px 4px 12px;text-align:left;overflow:hidden;transition:transform var(--fast) var(--ease)}
+.lsecbtn .lsb{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.lsecbtn .lslen{flex:none;font-size:var(--p-f1);font-weight:600;color:var(--mu)}
+.lsecbtn:active{transform:scale(.98)}
+/* stopped: the song's shape stays readable (its edge, its words, its lengths), only the fill goes */
+.lsecbtn[aria-disabled=true]{background:none;box-shadow:inset 4px 0 0 var(--edge,var(--line)),inset 0 0 0 1px var(--line);color:var(--mu)}
+.lsecbtn.now,.lsecbtn.now[aria-disabled=true]{background:var(--accent);color:var(--accent-ink);box-shadow:inset 4px 0 0 var(--accent-ink)}
+.lsecbtn.now .lslen{color:var(--accent-ink)}
+.lsecbtn.next{box-shadow:inset 0 0 0 3px var(--accent)}
+.lsecbtn.next .lslen{display:none}
+.lsecbtn .lnext{flex:none;font-size:var(--p-f1);font-weight:800;letter-spacing:.03em;color:var(--ac-hi)}
+.lsecbtn.now .lnext{color:var(--accent-ink)}
+.lsprog{position:absolute;left:0;right:0;bottom:0;height:5px;background:oklch(0.22 0.04 60 / .22)}
+.lsprog i{display:block;height:100%;background:var(--accent-ink);transform-origin:left;transform:scaleX(0)}
+.lbar{display:flex;gap:8px;height:max(var(--p-h3),4rem)}
+.lbtn{flex:1;min-width:0;border-radius:var(--r3);background:var(--raised);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4px 12px;text-align:left;transition:transform var(--fast) var(--ease),background-color var(--fast)}
+.lbtn b{font-size:var(--p-f2);line-height:1.15;font-weight:700;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.lbtn small{font-size:var(--p-f1);line-height:1.2;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbtn.repeat.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.lbtn.next{flex:1.6}
+.lbtn.more{flex:none;width:72px;align-items:center;font-weight:700}
+.lbtn[aria-disabled=true]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);cursor:not-allowed}
+
+/* ---- More (a sheet on a phone, a pane on a tablet): the setlist in columns, the message, house levels, pad, seeks */
+.lx{display:flex;flex-direction:column}
+.lx .sec:first-child{margin-top:4px}
+.lx .msg{margin-top:12px}
+.lx .load{margin-top:8px}
+.lx .setlist{margin-top:8px;gap:2px}
+/* a row: number, title, key and tempo, then where it stands and what waits after it; the song that plays has the green
+   edge of "playing", the next one the apricot edge of "queued" */
+.lx .setlist .name{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:var(--p-h2);padding:4px 10px 4px 12px;border-radius:var(--r2);background:var(--bg)}
+.sheet .lx .setlist .name{background:var(--bg)}
+.lx .setlist .name[aria-current]{background:var(--ok-soft);box-shadow:inset 4px 0 0 var(--ok)}
+.lx .setlist .name.isnext{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.lx .setlist .num{font-size:var(--p-f1);font-weight:700;color:var(--muted);text-align:right}
+.lx .setlist .n{font-size:var(--p-f2);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.lx .setlist .r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx .setlist .kb{display:flex;gap:10px;font-size:var(--p-f1);font-weight:600;color:var(--mu)}
+.lx .setlist .key{min-width:1.6em;text-align:center}.lx .setlist .bpm{min-width:2em;text-align:right}
+.ist{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.ist .st{margin:0;font-size:var(--p-f1);font-weight:800;max-width:none;color:var(--ac-hi)}.ist .st.now{color:var(--ok-tx)}.ist .st:empty{display:none}
+.lx .trchip{flex:none;font-size:var(--p-f1);font-weight:600;line-height:1.3;color:var(--mu);white-space:nowrap}
+.lx .gobtn.gonext{min-height:52px;margin:4px 0}
+.lx .group .crow{box-shadow:none;padding:2px 8px 8px 12px}
+.padx{display:block;margin-bottom:4px}
+.padx .padlv{display:flex;justify-content:space-between;margin-top:10px}
+.padx .padlv span{color:var(--muted)}
+.padx .fader{margin-top:6px}
+.padx .hint{margin:4px 0 10px}
+
+/* ---- a short phone (360x740 and the like): the same parts, a little closer */
+@media (max-height:780px) and (min-height:481px){
+  .lgrid{gap:4px}.c-bar{margin-top:4px}
+  .c-strip{flex-basis:42px}
+  .lbar{height:max(var(--p-h2),3.5rem)}
+  .lnow{padding-top:6px;padding-bottom:6px}
+  .lnow h2.t{line-height:1.05}.lnow .sub{margin-top:0}
+  .lnowmain{min-height:calc(2.1 * var(--p-f3) + 1.35 * var(--p-f1))}
+  .lsec,.lsec.many,.lsec.three{grid-auto-rows:minmax(var(--p-h2),auto);gap:4px}
+  .tabs{margin-top:calc(4px + env(safe-area-inset-top));margin-bottom:4px}
+  .app:has(.leader2) .msgpop{top:calc(8px + env(safe-area-inset-top))}
+}
+
+/* short and narrow: the section's own line leaves the now card (the playing tile shows the same progress), so all 14 tiles
+   of a long song are in view at 360x740 - for every song, so the endings have one place there too */
+@media (max-height:780px) and (min-height:481px) and (max-width:999px){.lnowsec{display:none}}
+
+/* ---- tablet, upright or a small one (from 700 px wide, taller than 480): the player on the left, the setlist pane always
+   open on the right; My mix as two columns - my own sound stays put on the left, every sound scrolls on the right */
+@media (min-width:700px) and (min-height:481px){
+  .lgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:16px;
+    grid-template-rows:minmax(120px,auto) auto minmax(96px,1fr) auto auto minmax(var(--p-h2),auto) auto;
+    grid-template-areas:"now side" "ends side" "strip side" "queue side" "land side" "sections side" "bar side"}
+  /* the title and the clock grow to be read from across the stage, in a card of one height whatever the song */
+  .c-now{min-height:16vh}
+  .lnow h2.t,.lnow h2.t.long{font-size:var(--p-f4)}.lclock b{font-size:4rem}.lnowmain{flex-wrap:wrap;min-height:calc(2.3 * var(--p-f4) + 1.35 * var(--p-f1) + 2px)}
+  .c-side{grid-area:side;display:block;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:var(--r3);padding:8px 12px 12px}
+  .c-side .lx .setlist .name{background:var(--bg)}
+  /* three abreast, 88 px a row or more: the bar stays right under the last tile, whatever the song */
+  .lsec,.lsec.many,.lsec.three{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(88px,auto)}
+  .lsec:not(.many):not(.three) .lsecbtn:last-child:nth-child(odd){grid-column:auto}
+  .lsec .lsecbtn:last-child:nth-child(3n+1){grid-column:span 3}.lsec .lsecbtn:last-child:nth-child(3n+2){grid-column:span 2}
+  .c-strip{max-height:none}
+  .mix .scroll{overflow:hidden;padding-bottom:0;display:flex}
+  .mcols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px}
+  .mcol-a{min-height:0;overflow-y:auto}
+  .mcol-b{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
+  .mixhead{margin-top:0}
+  /* my own sound has a column of its own here: the song's strip with its section names, larger words and buttons */
+  .lwave.ro .lwbox{height:64px;border-radius:var(--r2)}.lwave.ro .lwslabel{display:block}.lwave.ro .lwbarsarea{top:20px}.lwave.ro .lwhead{inset:-20px 0 0 0}
+  .nwt{font-size:var(--p-f3)}
+  .hero{padding:16px}.bal{gap:10px 12px}.balside b{font-size:var(--p-f4)}.balside span{font-size:var(--p-f2)}.baltrack{height:14px;border-radius:7px}
+  .mebtns{margin-top:16px}.mebtns .btn{min-height:72px}
+  .sheet{left:50%;right:auto;width:min(560px,100%);margin-left:max(-280px,-50%);border-radius:var(--r3) var(--r3) 0 0}
+  .sheet.full{left:0;width:100%;margin-left:0}
+  .tabs{align-self:center;width:min(420px,calc(100% - 24px))}
+  .join .scroll,.startbar{padding-left:max(16px,calc(50% - 320px));padding-right:max(16px,calc(50% - 320px))}
+}
+/* upright, a song with few sections or none: the tiles (or the line that says so) share the spare height with the timeline */
+@media (min-width:700px) and (max-width:999px) and (min-height:481px){
+  .lgrid:not(:has(.lsec.three,.lsec.many)){grid-template-rows:minmax(120px,auto) auto minmax(96px,1fr) auto auto minmax(var(--p-h2),2fr) auto}
+}
+/* a wide tablet (1180x820): the timeline across the player, then three columns - the song, the sections, the setlist */
+@media (min-width:1000px) and (min-height:481px){
+  .lgrid{grid-template-columns:minmax(300px,360px) minmax(0,1fr) minmax(320px,400px);
+    grid-template-rows:96px minmax(0,1fr) auto auto auto auto;
+    grid-template-areas:"strip strip side" "now sections side" "ends sections side" "queue sections side" "land sections side" "bar sections side"}
+  /* the sections have a column of their own: the tiles share its height, up to 140 px a row */
+  .lsec,.lsec.many,.lsec.three{grid-auto-rows:minmax(64px,1fr);height:100%;min-height:0;max-height:calc(var(--rows3,5) * 140px);align-content:stretch}
+}
+
+/* ---- a phone on its side (844x390), the stage remote: no page scroll. The leader: sections on 58 % of the width in three
+   columns, the song and its controls in a column of their own. A musician: my own sound left, every sound right, the
+   volume on one line */
+@media (max-height:480px){
+  .tabs{margin:4px 12px;align-self:flex-start;width:260px}
+  .tabs.leader-tab{display:none}
+  .leader2{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .lgrid{display:grid;grid-template-columns:58% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px 8px}
+  .lside-a{display:flex;flex-direction:column;gap:6px;grid-column:1;grid-row:1/3;min-width:0;min-height:0}
+  .lmain{display:flex;flex-direction:column;gap:6px;grid-column:2;min-width:0;min-height:0}
+  .lmain>*{flex:none}
+  .c-sections{flex:1;min-height:0}
+  /* the timeline takes the height the column has left: no empty area under the queue */
+  .lmain>.c-strip{flex:1 1 40px;max-height:none;min-height:40px;container-type:size}
+  .lmix{display:flex;align-items:center;justify-content:center;min-height:var(--p-h1);padding:0 14px;border-radius:var(--r2);background:var(--surface);font-size:var(--p-f1);font-weight:700;flex:none}
+  .lsec,.lsec.many,.lsec.three{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(52px,1fr);height:100%;min-height:0;max-height:calc(var(--rows3,5) * 110px);align-content:stretch}.lsecbtn{min-height:52px}
+  .lsec:not(.many):not(.three) .lsecbtn:last-child:nth-child(odd){grid-column:auto}
+  .lsec .lsecbtn:last-child:nth-child(3n+1){grid-column:span 3}.lsec .lsecbtn:last-child:nth-child(3n+2){grid-column:span 2}
+  .lnow{padding:6px 10px 6px 14px}.lnowmain{min-height:40px}.lclock b{font-size:2.25rem}
+  .lnow h2.t,.lnow h2.t.long{font-size:var(--p-f2);-webkit-line-clamp:1}
+  .lnowsec{margin-top:2px}
+  .c-ends{height:max(var(--p-h1),3rem)}
+  /* a message lies over the now card alone, at the right: the endings and the sections stay in reach */
+  .app:has(.leader2) .msgpop{top:8px;left:calc(58% + 6px)}
+  .c-strip .lwslabel{display:none}.c-strip .lwbarsarea{top:0}.c-strip .lwhead{inset:0}
+  @container (min-height:64px){.c-strip .lwslabel{display:block}.c-strip .lwbarsarea{top:20px}.c-strip .lwhead{inset:-20px 0 0 0}}
+  .lbar{height:max(var(--p-h2),3.5rem)}
+  .c-side{display:none}
+  .mtop{padding:4px 12px}
+  .mix .scroll{overflow:hidden;padding-bottom:0;display:flex}
+  .mcols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px}
+  .mcol-a{min-height:0;overflow-y:auto}
+  .mcol-b{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+  .mixhead{margin-top:0}
+  .hero .hint:not(.todo),.coach{display:none}
+  .dock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 16px;align-items:center;padding:4px 12px calc(4px + env(safe-area-inset-bottom))}
+  .dock .jump{margin:0;padding:0}
+}
+/* a pointer that can hover gets one surface step on a control */
+@media (hover:hover) and (pointer:fine){
+  .btn.alt:hover,.iconbtn:hover,.jbtn:hover,.lbtn:hover,.lends button:not(.go):not(.back):hover,.mute:hover,.name:hover{background-color:var(--s3)}
+}

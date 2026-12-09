@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0f161e" />
+    <title>Wedgeless</title>
+    <!-- the page is dark from its first byte: no white flash before the stylesheet, and nothing shifts when it comes -->
+    <style>
+      html,body{margin:0;height:100%;background:oklch(0.2 0.02 250);color-scheme:dark}
+      /* what shows until the script runs: the name where the first screen has it, and one calm line */
+      .boot{padding:env(safe-area-inset-top) 12px 0;font:700 1.0625rem/1.35 system-ui,sans-serif;color:oklch(0.955 0.01 250)}
+      .boot-brand{display:flex;align-items:center;gap:10px;padding:16px 0 8px}
+      .boot-mark{width:32px;height:32px;border-radius:10px;background:oklch(0.8 0.13 62)}
+      .boot p{margin:8px 0 0;font-weight:400;color:oklch(0.8 0.018 250)}
+    </style>
+  </head>
+  <body>
+    <div id="root"><div class="boot"><div class="boot-brand"><span class="boot-mark"></span>Wedgeless</div><p>Looking for your band...</p></div></div>
+    <script type="module" src="/src/phone/main.tsx"></script>
+  </body>
+</html>

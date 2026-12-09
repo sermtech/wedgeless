@@ -1,0 +1,22 @@
+[package]
+name = "wl-core"
+description = "Wedgeless contract types and pure logic (no I/O)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+# Lets other crates' tests build a ValidPatch without routing::validate (never in a release build).
+test-support = []
+
+[dependencies]
+wl-dsp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+arrayvec.workspace = true
+
+[dev-dependencies]
+base64.workspace = true

@@ -1,0 +1,155 @@
+# Wedgeless history
+
+This repository was squashed for publication. The private development history had 149 commits, from 2026-11-26 to 2026-12-09, adding 136257 lines and removing 12532 (sum of per-commit insertions and deletions). The dates and subjects below are the only part of that history kept; author names and emails are not included.
+
+## Commits (oldest first)
+
+- 2026-11-26  Wedgeless P0: specs, research, mocks, plan, approved contracts
+- 2026-11-26  Build wave A: Rust workspace and web workspace with frozen interfaces; contract change log
+- 2026-11-26  Build wave B part 1: wl-core logic (88 tests), web core, phone UI, desk UI
+- 2026-11-26  Build wave B part 2: song import, server, web integration; contract change log
+- 2026-11-26  Build wave B part 3: real-time engine (wl-audio)
+- 2026-11-26  Build wave C: Rust integration (types, allocation-free transport, meters, fx sends, real run path), e2e test
+- 2026-11-26  Review fixes (8 findings, each with a failing-first test), desk engineer PIN screen, fx_sends state; docs status
+- 2026-11-26  Fix .gitignore: ignore only the root data/ folder, so wl-import/data/track_roles_table.json is committed (fresh checkouts failed to compile the import tests)
+- 2026-11-26  Docs: measured Gate, Loop and Walk in AGENTS.md; MEMORY lessons
+- 2026-11-26  Docs close: open thread resolved
+- 2026-11-26  Plain HTTP door (8842) with a band password for phones; ScriptProcessor and keep-awake fallbacks; desk join card
+- 2026-11-26  E2E test reports (desk and phone user stories, playwright-cli) with screenshots
+- 2026-11-26  Contract change log for the E2E fix wave; protocol types
+- 2026-11-26  E2E fix wave: server (house source, device-fitted patch, louder defaults, saved setlist, join host, null device), desk and phone fixes, Playwright E2E suite (9/11 pass)
+- 2026-11-26  E2E suite green (11/11) and in the Gate; deflaked Rust e2e test; ROUTING house source; docs
+- 2026-11-26  UI/UX and workflow pass (Fable subagent): user stories, Get ready checklist, Mix console rebuild, desk and phone fixes, ping and import fixes in the server, 16-story E2E suite
+- 2026-11-27  Polish pass (two Fable subagents): desk visual fixes, EQ bands and curve, full DSP params, song delete, re-import, import progress, folder browser; phone visual fixes and honest, lower latency on basic audio
+- 2026-11-27  Docs close: MEMORY current state and open threads, docs/HANDOFF.md for the next session
+- 2026-11-27  Fix wave (HANDOFF 3): per-path safe start, device fallback, import progress within a stem, canonical import roots, pin_not_set, loop button, Inspector curves, layout and phone fixes
+- 2026-11-27  Owner decisions and real multitracks: loop-back on a passed section, monitor re-patch fades in, setlist picker and Import all, song.save beside its socket
+- 2026-11-27  Docs: HANDOFF library line
+- 2026-11-27  Stem names: trig -> drums, singer -> vocals; a name no rule knows imports as Other, out of the house
+- 2026-11-27  Faster builds and a narrower Gate: rust-lld, a live build profile, scripts/live.sh, npm run watch
+- 2026-11-27  Keep .sh scripts LF on checkout (.gitattributes)
+- 2026-11-27  UX review fixes: Esc closes a dialog first, release returns the phone to Join, honest fade and takeover texts, setlist unsaved-changes question, section names from their kind, Mix strips cue
+- 2026-11-27  Screen-off audio, HTTPS with the mkcert root, Mix colours, Ears and house card, transport.seek, song.waveform and a waveform strip
+- 2026-11-27  Strip on every phone, no-cache pages, thin faders, solo listen warning, mix changes the engine refuses are not saved
+- 2026-11-27  Two-sided waveform on the desk and phone strips, played part brighter
+- 2026-11-27  Docs close: MEMORY state, lessons and threads; HANDOFF open list; AGENTS live.sh HTTPS
+- 2026-11-27  Sunday reality: interview, 24 Sunday stories, the walk and a ranked fix list
+- 2026-11-27  Sunday wave 1: the Sunday spec, every phone gets the catalog, Stop listening frees the seat (leave)
+- 2026-11-27  Sunday wave 1: the top strip jumps to a section at the next bar, says what is pending and plays the next song in one press
+- 2026-11-27  Sunday wave 1: desk notices float over the page and never move it; a short notice when a musician starts listening
+- 2026-11-27  Sunday wave 1: duplicate a setlist, search the song picker, delete a setlist only after a confirm
+- 2026-11-27  Sunday wave 2: contract for house listening and FlexASIO exclusive mode; Routing moves the headphones to a stereo pair or says why
+- 2026-11-27  Sunday wave 2: listen to the house mix at the PC (solo house), from Playback and Mix
+- 2026-11-27  Sunday wave 2: FlexASIO exclusive or shared from the desk (writes FlexASIO.toml, reopens through safe start, puts the file back when the reopen fails)
+- 2026-11-27  Sunday wave 2: contract for a 3 s fade-out; Sunday spec for pinned strips, fade-out, group jumps, sections from text, tap a section
+- 2026-11-27  Sunday wave 2: Click, Guide and the Me strip pinned at the left of the Mix console
+- 2026-11-27  Sunday wave 2: fade the tracks out over 3 s (transport.stop fade) from the leader's phone and the desk strip
+- 2026-11-27  Sunday wave 2: Jump to a group on the phone's mix (works while the screen is locked)
+- 2026-11-27  Sunday wave 2: sections from text in the song editor (bars or m:ss per entry, asks before replacing)
+- 2026-11-28  Sunday wave 2: Mark a section here while the song plays (nearest bar); the web guard accepts a fade stop
+- 2026-11-28  Sunday wave 3: contract for messages, the sound gap fade-in and tempo per section; Sunday spec P6, F2, W4
+- 2026-11-28  Sunday wave 3: messages to phones in the engine and the client (message.send, message, message.seen, message_seen)
+- 2026-11-28  Sunday wave 3: Message the band from the desk and the leader's phone; the message shows over the phone's screen for 5 s and the sender sees who saw it
+- 2026-11-28  Sunday wave 3: after a sound gap of 1 s the phone says Reconnecting and ramps its own output back through safe start (never twice, never spent on silence)
+- 2026-11-28  Sunday wave 3: Tap tempo and a tempo per section; the desk's bar maths follow the whole tempo map
+- 2026-11-28  Sunday wave 3: Release asks first; the import review names a missing click or guide; a stronger waveform strip
+- 2026-11-28  Sunday wave 3: the phone's leader button says Leader; the desk's delay word stops using the round trip
+- 2026-11-28  Sunday wave 3: phones send their own ear delay (stats latency_ms) and the desk names the delay from it
+- 2026-11-28  Audio over WebRTC in the engine (rtc.offer, one UDP port --rtc-port, a data channel per phone with the same packets as /audio)
+- 2026-11-28  Audio over WebRTC on the phone (Settings: Audio path, ?audio=webrtc, 5 s fallback to WebSocket), the path on the desk card; docs close pass and the Risk code list
+- 2026-11-28  Smoothing on the phone: 1-4 lost packets are concealed (mirrored repeat of the last packet, falling gain), longer gaps and underruns fade out and in over 2 ms
+- 2026-11-29  Player plan (docs/PLAN-PLAYER.md) and the phase 0 contract: ears before the house level, setlist item ids, no phone refill on a jump, house mute, unreadable files skipped
+- 2026-11-29  Player phase 1: the desk's meters live outside the snapshot, so a meters push renders only the meters
+- 2026-11-29  scripts/song-prep.py: tempo candidates from the click stem and section lines from the guide stem, to paste into the desk's Sections as text (read-only)
+- 2026-11-29  Player phase 0: a jump, a repeat pass, a seek and a song start no longer make phones drop their buffer (the discontinuity flag is for a device restart or a resync)
+- 2026-11-29  Player phase 0: setlist items have ids; the playing, ready and next rows are found again by id when the loaded setlist changes mid-song
+- 2026-11-29  Player phase 1: one section style (four quiet hues, grey, labels in their own row) on the desk strip, the phone strip and the Library; a waveform click queues a jump, Stop has a word and waits for the bar
+- 2026-11-29  Player phase 0: stem pages sized per song (768 slots), loaded by urgency, so a full pool never starves what plays; the next item is loaded from its own start
+- 2026-11-29  Player: the shared web client and both mocks speak the phase 0 and 2 contract (item ids, house mute, queue, cancel, repeat, unfade, fade length, MIDI learn); richer sample data
+- 2026-11-29  Player phase 2: the transport's queue (ids, who pressed, bars left) with cancel, jump at the section end, one repeat command (off / once / keep)
+- 2026-11-29  Player phase 0: an unreadable song or setlist file is skipped with an alert instead of hiding the library; a save over one keeps the old file as .bad
+- 2026-11-29  Player phase 3 contract: crossfade, overlap, go next now, click goes on; one click, no silent start
+- 2026-11-29  Player phase 0: the ears hear groups before the house level and mute; house-off stems play in the ears; tracks.set_group_mute; separate house and ear meters
+- 2026-11-29  Player phase 4 contract: live stem levels, stem solo and meters, the pad
+- 2026-11-29  scripts/make-pads.py: renders our own ambient pad set, one seamless loop per key (not listened to yet)
+- 2026-11-29  Player phase 0: resolve the merge of the page loading and ears lanes (both sides kept), fixture counts no longer fixed numbers
+- 2026-11-29  Player phase 1: the one-screen player on the desk (queue strip, sections, tracks, setlist side by side; one repeat control; stop menu; icon rail; tablet layout; number keys)
+- 2026-11-29  Player phase 2: the transport's queue (ids, who pressed, bars left) with cancel, jump at the section end, one repeat command (off / once / keep)
+- 2026-11-30  Player phase 2: MIDI learn (no action runs while it is on; ends after 30 s, with its socket, on stage lock)
+- 2026-11-30  Player phase 2: fade length per fade and as a show setting, transport.unfade brings the tracks back without a step
+- 2026-11-30  Player phase 1: the desk player polished (all 14 sections and all track rows in view at 1280x800, one-row repeat, clear stop names)
+- 2026-11-30  Player phase 5 and 6 contracts: arrangements, spoken cues, a rendered copy in another key or tempo
+- 2026-11-30  Player phase 4: live stem levels and mutes on the audio thread (pages hold the stems), stem solo and meters, keep and reset
+- 2026-11-30  Player phase 1: the leader's player on phone and tablet (now card, queue strip, sections grid, sticky repeat / next / more bar, landscape and two-pane tablet)
+- 2026-11-30  E2E: the desk stories follow the new player (repeat radio waits for the engine, the fade text is read in the strip)
+- 2026-11-30  Player phase 4: a stem's ramp advances once per block, also while a splice plays the song twice
+- 2026-11-30  Player: the shared web client and the mocks speak phases 3 to 6 (transitions, click, stems, pad, arrangements, cues, rendered copies)
+- 2026-11-30  Player phase 3: crossfade, overlap, end_section and go next now; one click, no refill, both songs protected, schema 2 setlists
+- 2026-11-30  Player phases 2 to 4 on the desk: transitions and Go now, the click, stems with keep and undo, the pad, fade length, pedal learn in words
+- 2026-11-30  Player phase 6: a rendered copy of a song in another key or tempo (offline, Signalsmith Stretch, MIT; not heard by the owner yet)
+- 2026-11-30  Player phases 3 and 4 on the phone: crossfade and Go now (hold), the click, the pad, chips; labels, spacing and tablet polish
+- 2026-11-30  Player phase 3: the click goes on after a song (click_on, transport.click), ears only, on the song's own grid
+- 2026-11-30  Player: review fixes (a re-imported song plays its new audio, the engine forgets dropped stem levels, quick stem changes agree, no stem lost past the bus limit)
+- 2026-11-30  Player phases 5 and 6 on the desk and phone: arrangement editor and live view, spoken cue settings, a copy in another key or tempo
+- 2026-11-30  Player: desk polish (one-row pad, stems in view, all sections whole, readable pressed text)
+- 2026-11-30  scripts/make-cues.py: a spoken cue pack with this PC's Windows voice, for the owner's own use (not listened to yet)
+- 2026-11-30  Player phase 4: the pad player (own WAV loops per key, follows the song's key, ears and house through the pads group, off at start)
+- 2026-11-30  Player phase 5: arrangements (blocks in any order, trims, pickups kept, jumps by block), in setlists, the transport and the catalog
+- 2026-11-30  Player phase 3: review fixes (go next never starts silent, the outgoing song finishes its own shape, a queued stop wins, a lost report rebuilds the mirror), with arrangements
+- 2026-11-30  E2E: 13 player stories on the real server (queue, repeat, reorder, crossfade, unfade, house mute, stems, arrangement, pad, click, keys, sizes); two product fixes: Play while only the click runs, buttons let go of focus
+- 2026-11-30  Web client: pad.set refuses a key that is not a key name
+- 2026-11-30  Player phase 5: spoken cues before a landing (section word and counts in the guide, the song's guide ducks, off by default)
+- 2026-11-30  Player: review fixes of the click and the pad (a waiting start moves with the click, pad_id must be a listed sound, an off pad stops rendering, a failed key is not reopened)
+- 2026-11-30  Desk: cue pack select, where pads and packs come from in words, the strip reads the queue
+- 2026-11-30  Player: review fixes of arrangements (a used arrangement cannot be dropped, a missing one is refused, a crossfade ends with the item, queue order)
+- 2026-11-30  Tests: the two reds of the final gate and two warnings; the E2E gate runs all four specs
+- 2026-11-30  Docs: player plan build status
+- 2026-11-30  Engine: the audio device check runs in a child process
+- 2026-11-30  Contract: Windows default device, rate messages, restart after a crash
+- 2026-11-30  Desk: Windows default device for practice, why a device does not run, a truthful chip with 0 inputs
+- 2026-11-30  Engine: the Windows default device for practice, and what to do when a device cannot run at 48 kHz
+- 2026-11-30  Server: wedgeless --supervise restarts after a crash; live.sh uses it and stops only the live copy
+- 2026-11-30  Contract: audio over WebRTC after its first independent reviews (safe start, one path, recovery)
+- 2026-11-30  Engine: EngineHandle::underruns and an ignored real-time soak test (two 25-stem songs crossfading)
+- 2026-11-30  Server: WebRTC audio starts through safe start, one path at a time, offers bound to the seat
+- 2026-11-30  Phone: the own safe-start ramp at every stream start, path change and wake; WebRTC falls back by itself
+- 2026-11-30  song-prep: exact tempo from a fitted click grid, accents, a table and --json
+- 2026-11-30  Docs: player plan status (WebRTC review, 30-minute run, song data)
+- 2026-11-30  Docs: note and todo on the Prime Multitrack transitions video
+- 2026-11-30  Contract: fade, repeat, item end and outgoing song rules after the whole-range verification
+- 2026-11-30  Simplify: transport, cues, library rules, render, server job pumps (behaviour unchanged)
+- 2026-11-30  UI: desk and phone pass against the approved spec (shared tokens, nothing under a finger moves, double presses safe)
+- 2026-11-30  Transport: item end and arrangement taken at start, fades and repeats hold the song, outgoing song and cue fixes
+- 2026-11-30  Live stems, pad, seats and phone ramp: fixes after the whole-range verification
+- 2026-11-30  Contract: late transitions, re-imports while playing, the phone ramps at every start
+- 2026-11-30  Docs: handoff, stopped before the last transport fix round
+- 2026-11-30  Transport: late transitions, re-imports while playing, jumps after a save, ramps at item ends; phone ramps at every start
+- 2026-11-30  Docs: handoff and plan status after the last transport fix round
+- 2026-11-30  Contract: a start waits for its audio; an arrangement seek lands in the right block
+- 2026-11-30  Phone: a tap on the leader's waveform outside every section does nothing (D5; owner 2026-11-30)
+- 2026-11-30  Transport: a start waits for its audio; an arrangement seek lands in the block that plays that position
+- 2026-11-30  Contract: transport.waiting, a dropped start is a stop, a save never changes a start that has begun
+- 2026-11-30  Transport: a save never changes a start that has begun; transport.waiting; a dropped start is a stop with an alert
+- 2026-11-30  Desk and phone: the playhead stands still and says Loading while a start waits, and during a count-in
+- 2026-11-30  Soak test: play straight after the select; handoff and plan status
+- 2026-11-30  Simplify: transport command arms, control pages struct, one Ramp for pad and cue, device rejections (behaviour unchanged)
+- 2026-11-30  Contract: waveforms beside the socket, import and output sample rules, ranges, FlexASIO.toml
+- 2026-11-30  Server, import, engine: findings of the Fable verification
+- 2026-11-30  UI stage 1: clock, timeline ruler, section identity, queue band, surfaces, setlist edges
+- 2026-11-30  Desk rebuilt: show screen, section-coloured timeline, section band, track console, setlist table, Mix console, page anatomy
+- 2026-11-30  Phone rebuilt: Me and Band balance, console rows, volume dock; leader with clock, progress, fixed endings; setlist by id
+- 2026-11-30  Desk finish: strips, setlist row, Plan at page width, Get ready panels, library columns, stress data in the mock
+- 2026-11-30  Phone finish: four to five faders in view, join, sheets, steady boxes, section-tinted timeline
+- 2026-11-30  Contract: section times in the catalog, faded ears through a device loss, input samples, ports first, TLS files
+- 2026-11-30  Engine, server: faded ears hold through a device loss, live input samples, ports first, TLS files whole, section times
+- 2026-11-30  Phone: endings back at the now card, underrun fade, real section times; desk: a stem that is off draws off
+- 2026-11-30  Server: a damaged ca.crt never costs the phones their CA; live.sh waits for the desk page
+- 2026-11-30  Contract: restart after a panic
+- 2026-11-30  Server: a panic in a vital part is a crash, so the supervisor starts it again; a save that panics too
+- 2026-11-30  Desk: the menu shrinks to icons on every page, thin strips on Mix and Playback; E2E: PL4 expects the saved editor to close
+- 2026-11-30  Docs: close after the panic restart and thin strips
+- 2026-12-09  Engine: wl-dsp, the effect chain and eight effects ported from an earlier DSP library, replaces an external dependency
+- 2026-12-09  Release prep: AGPL-3.0 license, dependency advisories, ASIO as a wl-server feature, two timing tests made robust
+- 2026-12-09  E2E setup: no machine paths; WL_EXE is required, WL_DIST defaults to dist
+- 2026-12-09  Release docs: README, BUILDING, CONTRIBUTING, SECURITY, third-party notices; the source offer AGPL-3.0 section 13 asks for
+- 2026-12-09  README: banner and screenshots from the demo mode (invented data)

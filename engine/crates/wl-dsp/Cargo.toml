@@ -1,0 +1,15 @@
+[package]
+name = "wl-dsp"
+description = "Wedgeless DSP: the effect chain and its effects (trim, cut, gate, eq, compressor, limiter, reverb, delay)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }

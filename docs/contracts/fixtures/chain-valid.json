@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "name": "first-chain",
+  "profile": "live",
+  "path": "insert",
+  "items": [
+    {
+      "kind": "module",
+      "module": {
+        "id": "trim",
+        "type_id": "trim",
+        "type_version": 1,
+        "flavor": null,
+        "source": {
+          "kind": "internal"
+        },
+        "activity": "active",
+        "stereo": "linked",
+        "params": {
+          "gain_db": 0,
+          "invert": 0
+        },
+        "key": []
+      }
+    },
+    {
+      "kind": "module",
+      "module": {
+        "id": "cut",
+        "type_id": "cut",
+        "type_version": 1,
+        "flavor": null,
+        "source": {
+          "kind": "internal"
+        },
+        "activity": "active",
+        "stereo": "linked",
+        "params": {
+          "hp_hz": 90,
+          "hp_slope": 18,
+          "lp_hz": 18000,
+          "lp_slope": 0
+        },
+        "key": []
+      }
+    },
+    {
+      "kind": "module",
+      "module": {
+        "id": "gate",
+        "type_id": "gate",
+        "type_version": 1,
+        "flavor": null,
+        "source": {
+          "kind": "internal"
+        },
+        "activity": "active",
+        "stereo": "linked",
+        "params": {
+          "threshold_db": -50,
+          "hysteresis_db": 4,
+          "range_db": 20,
+          "attack_ms": 1,
+          "hold_ms": 50,
+          "release_ms": 200
+        },
+        "key": []
+      }
+    },
+    {
+      "kind": "module",
+      "module": {
+        "id": "eq",
+        "type_id": "eq",
+        "type_version": 1,
+        "flavor": "clean",
+        "source": {
+          "kind": "internal"
+        },
+        "activity": "active",
+        "stereo": "linked",
+        "params": {
+          "b1_on": 1,
+          "b1_type": 1,
+          "b1_freq_hz": 120,
+          "b1_gain_db": -2,
+          "b1_q": 0.7,
+          "b2_on": 1,
+          "b2_type": 0,
+          "b2_freq_hz": 400,
+          "b2_gain_db": -2,
+          "b2_q": 1.2,
+          "b3_on": 1,
+          "b3_type": 0,
+          "b3_freq_hz": 3000,
+          "b3_gain_db": 2,
+          "b3_q": 1,
+          "b4_on": 1,
+          "b4_type": 2,
+          "b4_freq_hz": 10000,
+          "b4_gain_db": 1.5,
+          "b4_q": 0.7,
+          "output_db": 0
+        },
+        "key": []
+      }
+    },
+    {
+      "kind": "module",
+      "module": {
+        "id": "comp",
+        "type_id": "compressor",
+        "type_version": 1,
+        "flavor": "clean",
+        "source": {
+          "kind": "internal"
+        },
+        "activity": "active",
+        "stereo": "linked",
+        "params": {
+          "threshold_db": -20,
+          "ratio": 3,
+          "knee_db": 6,
+          "attack_ms": 10,
+          "release_ms": 120,
+          "makeup_db": 2
+        },
+        "key": []
+      }
+    }
+  ]
+}

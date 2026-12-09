@@ -1,0 +1,7 @@
+/data/
+web/node_modules/
+web/dist/
+*.log
+.playwright-cli/
+web/test-results/
+web/playwright-report/

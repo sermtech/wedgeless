@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "in": [
+    {
+      "match": {
+        "type": "note_on",
+        "channel": 16,
+        "number": 60,
+        "min_value": 1
+      },
+      "action": "transport.play_or_stop",
+      "args": {
+        "when": "bar"
+      }
+    },
+    {
+      "match": {
+        "type": "note_on",
+        "channel": 16,
+        "number": 62,
+        "min_value": 1
+      },
+      "action": "setlist.next",
+      "args": {}
+    },
+    {
+      "match": {
+        "type": "note_on",
+        "channel": 16,
+        "number": 64,
+        "min_value": 1
+      },
+      "action": "transport.loop_current",
+      "args": {}
+    },
+    {
+      "match": {
+        "type": "note_on",
+        "channel": 16,
+        "number": 65,
+        "min_value": 1
+      },
+      "action": "transport.vamp_switch",
+      "args": {}
+    },
+    {
+      "match": {
+        "type": "note_on",
+        "channel": 16,
+        "number": 67,
+        "min_value": 1
+      },
+      "action": "transport.jump_next_kind",
+      "args": {
+        "kind": "chorus",
+        "at": "bar"
+      }
+    },
+    {
+      "match": {
+        "type": "pc",
+        "channel": 16
+      },
+      "action": "setlist.select_by_program",
+      "args": {}
+    }
+  ],
+  "out": {
+    "channel": 15,
+    "song_program": true,
+    "section_cc": 102,
+    "kind_cc": 103,
+    "stop_cc": 104
+  }
+}

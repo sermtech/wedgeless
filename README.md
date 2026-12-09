@@ -1,0 +1,100 @@
+# Wedgeless
+
+![Wedgeless](docs/images/banner.png)
+
+**Your band's phones become wireless in-ear monitors, and a multitrack player sits in the same mix.**
+
+Wedgeless runs on one Windows PC next to your audio interface. Every musician opens a web page on their own phone, picks their
+name and gets a personal mix in their ears over the stage WiFi. Nothing to install on the phones. The same engine plays
+multitrack backing tracks (click and guide to the band's ears, stems to the house) from a setlist.
+
+License: [AGPL-3.0](LICENSE). A commercial license is also available; see [License](#license).
+
+## Why?
+
+I wanted an easy, fully featured in-ear monitor software solution with a few extras, such as multitrack playing, so I could
+play with a band, live, and have a fuller, polished, production sound. The other options were expensive for being just
+software, so I created my own.
+
+## What it does
+
+- **Personal mixes on phones.** One mix per musician, lead vocals included, in the phone's browser. Audio goes over WebRTC (UDP)
+  with a WebSocket fallback. Scan a QR code, pick your name, press Start. Wired headphones are recommended.
+- **A desk page for the engineer** (`/desk`): inputs and routing, a console view with per-channel strips (trim, cut, gate, EQ,
+  compressor), reverb and delay returns, musicians and the band password, a network check, safety limits.
+- **Hearing safety built in.** A limiter on every phone bus with a ceiling per musician, a quiet safe start with a slow fade-in
+  on every join, and a "Fade all ears" panic button.
+- **A multitrack player.** Import a folder or ZIP of stems, mark sections, build setlists, play with a count-in, jump, loop and
+  vamp from the leader's phone. Click and guide go to the ears only; stems go to the house outputs.
+- **Standalone.** It works with any desk and audio interface (ASIO or WASAPI on Windows).
+
+Experimental, not yet listened to much: loop pads, spoken cues, and a rendered copy of a song in another key.
+
+## Screenshots
+
+The screenshots use the built-in demo mode with invented data.
+
+![The desk's Mix page: one strip per input, one mix per musician](docs/images/desk-mix.png)
+
+![The desk's Playback page: waveform with sections, house levels and the setlist](docs/images/desk-playback.png)
+
+| Joining on a phone | The leader's phone |
+|---|---|
+| <img src="docs/images/phone-join.png" width="260" alt="The phone's join screen"> | <img src="docs/images/phone-leader.png" width="260" alt="A musician's mix on the phone, with the More me button"> |
+
+## How a Sunday goes
+
+- **Thursday.** Duplicate last week's setlist, take out two songs, add two by typing part of their names, move the closer to the
+  end. Paste a section schema ("Intro 4, Verse 1 8, Chorus 8 ...") into a new song and the sections appear on the waveform.
+- **Sound check.** The PC person plays song one from the desk, picks a musician and lowers the click in their mix, raises the
+  guitar for another, jumps to the chorus, stops. A musician who wants more of themselves taps "More me" on their phone.
+  A guest with no app joins by QR code and gets a copy of another singer's mix.
+- **The service.** The leader runs the set from a phone on the music stand: Play with a count-in, Next, loop the tag. Everyone
+  else just listens and nudges their own mix. If a phone drops, it comes back through the safe start.
+
+## Status
+
+Early software (version 0.1.0). It is covered by automated tests (Rust engine and the web apps, including end-to-end stories
+with simulated phones). It has **not** yet had much real-venue testing: an X32 desk, iOS Safari phones, ASIO drivers, a MIDI
+pedal and screen readers are still to be checked. The desk shows the latency each phone estimates; no independent latency
+measurement has been made, so no latency number is claimed here. Windows is the only supported platform for now. Use it
+on a network you trust: the plain-HTTP door for phones is not encrypted (band WiFi only).
+
+## Quick start
+
+You need a Windows PC, Rust 1.96 or newer, Node.js and the build tools listed in [docs/BUILDING.md](docs/BUILDING.md).
+
+```
+cd engine
+cargo build -p wl-server
+cd ../web
+npm ci
+npm run build
+cd ../engine
+target/debug/wedgeless --web-dist ../web/dist --device null
+```
+
+`--device null` is a silent device for a first look. The server prints a band password on its console. Open
+http://localhost:8842/desk on the PC. Phones on the same WiFi open `http://<the PC's LAN address>:8842`. Leave `--device` out and
+pick your audio interface on the desk's Inputs page. Details, ports, certificates for HTTPS and the ASIO notes are in
+[docs/BUILDING.md](docs/BUILDING.md).
+
+## How it is built
+
+- `engine/`: the Rust engine. `wl-core` (types and pure logic), `wl-dsp` (the effects), `wl-audio` (real-time audio),
+  `wl-import` (song import), `wl-server` (the `wedgeless` executable: HTTPS, WebSocket, WebRTC, auth).
+- `web/`: the phone app and the desk app (React, TypeScript, Vite).
+- `docs/contracts/`: the binding contracts between them (protocol, routing, song package, MIDI) with fixtures.
+- [AGENTS.md](AGENTS.md) has the project rules for people and coding agents who contribute.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+Wedgeless is free software under the GNU Affero General Public License, version 3 ([LICENSE](LICENSE)). If you run a modified
+version for other people over a network, you must offer them its source code; the apps link to this repository for that reason.
+The copyright holder can also license Wedgeless under other terms. For a commercial license, open an issue on this repository.
+Third-party code and notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). ASIO is a trademark of Steinberg Media
+Technologies GmbH.

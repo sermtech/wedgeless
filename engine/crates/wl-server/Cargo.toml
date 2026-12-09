@@ -1,0 +1,56 @@
+[package]
+name = "wl-server"
+description = "The wedgeless executable: HTTPS, /ws, /audio, auth, persistence, MIDI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+# ASIO on Windows (needs the Steinberg ASIO SDK at build time; see the README). Off: WASAPI and the null backend only.
+default = ["asio"]
+asio = ["wl-audio/asio"]
+
+[lib]
+name = "wl_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wedgeless"
+path = "src/main.rs"
+
+[dependencies]
+wl-core.workspace = true
+wl-audio.workspace = true
+wl-import.workspace = true
+wl-dsp.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+axum.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+tower.workspace = true
+tower-http = { version = "0.6", features = ["fs"] }
+tokio-rustls.workspace = true
+rustls.workspace = true
+rcgen.workspace = true
+# PIN hashes (PBKDF2) and random tokens; already in the graph through rustls.
+ring = "0.17"
+# The LAN IPv4 addresses the certificate must name (CORE-API 1).
+if-addrs = "0.13"
+midir.workspace = true
+serde.workspace = true
+# Audio over WebRTC (CORE-API 11, 2026-11-28): sans-IO, one UDP socket driven by src/rtc.rs. rust-crypto is pure
+# Rust; the default aws-lc-rs needs C build tools this PC does not have on PATH (never openssl or aws-lc-rs).
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+serde_json.workspace = true
+thiserror.workspace = true
+bytes.workspace = true
+
+[dev-dependencies]
+wl-core = { workspace = true, features = ["test-support"] }
+tokio-tungstenite = "0.29"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+tempfile = "3"
+# Stem files for the end-to-end test's generated song (the version wl-audio uses).
+hound = "3.5.1"

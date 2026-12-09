@@ -1,0 +1,20 @@
+{"_breaks":"set_master db above 0","v":1,"type":"set_master","id":1,"db":3}
+{"_breaks":"safety ceiling outside the limiter range -12..0","v":1,"type":"safety.set","id":2,"ceiling_db":-20}
+{"_breaks":"unknown source id","v":1,"type":"set_send","id":3,"source":"channel 12","db":-4}
+{"_breaks":"missing v","type":"join","id":4,"musician_id":"ana"}
+{"_breaks":"set_send db above +10","v":1,"type":"set_send","id":5,"source":"in:1","db":12}
+{"_breaks":"house delay above 100","v":1,"type":"house.set_delay","id":6,"ms":250}
+{"_breaks":"more_me step not +1 or -1","v":1,"type":"more_me","id":7,"step":3}
+{"_breaks":"setlist.select with both index and item_id","v":1,"type":"setlist.select","id":8,"setlist_id":"2026-11-29","index":1,"item_id":"i2"}
+{"_breaks":"tracks.set_group_mute on is not a boolean","v":1,"type":"tracks.set_group_mute","id":9,"group":"drums","on":"yes"}
+{"_breaks":"transport.repeat with an unknown mode","v":1,"type":"transport.repeat","id":10,"mode":"sometimes"}
+{"_breaks":"midi.learn without on","v":1,"type":"midi.learn","id":11}
+{"_breaks":"fade length above 15000","v":1,"type":"transport.stop","id":12,"when":"fade","fade_ms":20000}
+{"_breaks":"fade length below 500","v":1,"type":"transport.stop","id":13,"when":"fade","fade_ms":200}
+{"_breaks":"fade_ms with another kind of stop","v":1,"type":"transport.stop","id":14,"when":"now","fade_ms":2000}
+{"_breaks":"player fade length below 500","v":1,"type":"settings.set","id":15,"player":{"fade_ms":100}}
+{"_breaks":"tracks.set_stem db above +10","v":1,"type":"tracks.set_stem","id":16,"song_id":"gentle-hill","stem_id":"bgv-2","db":12}
+{"_breaks":"tracks.set_stem with neither db nor mute","v":1,"type":"tracks.set_stem","id":17,"song_id":"gentle-hill","stem_id":"bgv-2"}
+{"_breaks":"pad db above 0","v":1,"type":"pad.set","id":18,"db":3}
+{"_breaks":"pad key not a key name","v":1,"type":"pad.set","id":19,"key":"H"}
+{"_breaks":"cue pack is not a folder name","v":1,"type":"settings.set","id":46,"player":{"cues":{"on":true,"pack":"../outside","db":-6}}}

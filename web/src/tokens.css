@@ -1,0 +1,56 @@
+/* The one token layer of the desk and the phone (direction B, docs/mocks/b-friendly): a colour, a size and a duration
+   have one name and one value on both. Colour meaning (PLAN-PLAYER section 6): apricot = current, queued, focus and the
+   one thing to do; green = playing or connected; red = panic and clip; yellow = solo. */
+:root {
+  color-scheme: dark;
+  /* surfaces: one slate hue, four steps, and two lines (a divider, and an edge that has to be seen: 3:1) */
+  --bg: oklch(0.2 0.02 250); --s1: oklch(0.25 0.022 250); --s2: oklch(0.305 0.024 250); --s3: oklch(0.365 0.026 250);
+  --line: oklch(0.4 0.026 250); --edgeline: oklch(0.56 0.026 250);
+  --tx: oklch(0.955 0.01 250); --mu: oklch(0.8 0.018 250); --ph: oklch(0.68 0.02 250);
+  --ac: oklch(0.8 0.13 62); --ac-hi: oklch(0.85 0.12 62); --ac-ink: oklch(0.22 0.04 60); --ac-soft: oklch(0.34 0.055 62); --ac-line: oklch(0.62 0.09 62);
+  --ok: oklch(0.8 0.14 155); --ok-soft: oklch(0.34 0.07 155); --ok-tx: oklch(0.92 0.08 155);
+  --warn: oklch(0.87 0.13 95); --warn-soft: oklch(0.38 0.07 90); --warn-tx: oklch(0.93 0.09 95); --warn-ink: oklch(0.25 0.05 95);
+  --red: oklch(0.58 0.215 26); --red-hi: oklch(0.63 0.215 26); --red-deep: oklch(0.4 0.16 26); --red-soft: oklch(0.36 0.11 26); --red-tx: oklch(0.86 0.09 25);
+  --info: oklch(0.8 0.1 235); --info-soft: oklch(0.33 0.05 235); --trk: oklch(0.8 0.08 200);
+  /* a well: one step under the page, for what holds a signal (the timeline, a level's track) */
+  --well: oklch(0.165 0.018 250);
+  --shadow: 0 10px 30px oklch(0.1 0.02 250 / .6);
+  /* song sections, one look on the desk, the phone and the Library (core/section-style.ts): four quiet hues and one grey,
+     an edge colour and the same hue as a 30 % tint for each kind */
+  --k-grey-edge: oklch(0.72 0.012 250); --k-grey-tint: oklch(0.72 0.012 250 / .3);
+  --k-verse-edge: oklch(0.72 0.09 250); --k-verse-tint: oklch(0.72 0.09 250 / .3);
+  --k-pre_chorus-edge: oklch(0.72 0.09 200); --k-pre_chorus-tint: oklch(0.72 0.09 200 / .3);
+  --k-bridge-edge: oklch(0.72 0.09 290); --k-bridge-tint: oklch(0.72 0.09 290 / .3);
+  --k-chorus-edge: oklch(0.72 0.09 330); --k-chorus-tint: oklch(0.72 0.09 330 / .3);
+  /* spacing 4, 8, 12, 16, 24; one corner family: 6 (inside a control), 10 (a control), 14 (a pane, a card) */
+  --g1: 4px; --g2: 8px; --g3: 12px; --g4: 16px; --g5: 24px;
+  --r1: 6px; --r2: 10px; --r3: 14px; --pill: 99px;
+  /* motion explains a change and never takes more than 200 ms; off with reduced motion (the rule at the end) */
+  --fast: .12s; --base: .18s; --ease: cubic-bezier(.22, 1, .36, 1);
+}
+/* phone: the phone app's own sizes and roles (web/src/phone). Type in rem so the phone's text-size setting scales it:
+   15 small, 17 text and controls, 20 titles, 28 the two big words of the mix, 44 the leader's clock */
+:root {
+  --p-f1: .9375rem; --p-f2: 1.0625rem; --p-f3: 1.25rem; --p-f4: 1.75rem; --p-clock: 2.75rem;
+  /* heights: 48 a control, 56 Play, Next and sections, 64 the one big action */
+  --p-h1: 48px; --p-h2: 56px; --p-h3: 64px;
+  /* the band in the Me / Band balance and the output meter; the volume's fill (ink, so apricot stays the one action) */
+  --p-band: oklch(0.76 0.07 235); --p-band-soft: oklch(0.42 0.05 235); --p-vol: oklch(0.86 0.015 250);
+  --p-bad: oklch(0.78 0.14 25); --p-bad-soft: oklch(0.32 0.1 25);
+}
+/* a section's kind only points at its two colours: --edge for the 4 px start of the section, --tint for its area */
+.k-verse { --edge: var(--k-verse-edge); --tint: var(--k-verse-tint); }
+.k-pre_chorus { --edge: var(--k-pre_chorus-edge); --tint: var(--k-pre_chorus-tint); }
+.k-bridge { --edge: var(--k-bridge-edge); --tint: var(--k-bridge-tint); }
+.k-chorus { --edge: var(--k-chorus-edge); --tint: var(--k-chorus-tint); }
+.k-intro, .k-interlude, .k-tag, .k-vamp, .k-outro, .k-custom { --edge: var(--k-grey-edge); --tint: var(--k-grey-tint); }
+
+* { box-sizing: border-box; scrollbar-color: var(--line) transparent; scrollbar-width: thin; -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--ac); color: var(--ac-ink); }
+/* a button is pressed, not zoomed, not selected: two quick presses must be two presses */
+button, [role=slider], summary { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input { caret-color: var(--ac); }
+/* focus: a light ring inside an apricot one, so it shows on the dark page and on an apricot button alike */
+:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
+button[aria-pressed=true]:focus-visible, [aria-current]:focus-visible, .primary:focus-visible { outline-color: var(--tx); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
