@@ -1,6 +1,6 @@
 # Wedgeless history
 
-This repository was squashed for publication. The private development history had 149 commits, from 2026-11-26 to 2026-12-09, adding 136257 lines and removing 12532 (sum of per-commit insertions and deletions). The dates and subjects below are the only part of that history kept; author names and emails are not included.
+This repository was squashed for publication. The private development history had 150 commits, from 2026-11-26 to 2026-12-09, adding 136282 lines and removing 12534 (sum of per-commit insertions and deletions). The dates and subjects below are the only part of that history kept; author names and emails are not included.
 
 ## Commits (oldest first)
 
@@ -153,3 +153,4 @@ This repository was squashed for publication. The private development history ha
 - 2026-12-09  E2E setup: no machine paths; WL_EXE is required, WL_DIST defaults to dist
 - 2026-12-09  Release docs: README, BUILDING, CONTRIBUTING, SECURITY, third-party notices; the source offer AGPL-3.0 section 13 asks for
 - 2026-12-09  README: banner and screenshots from the demo mode (invented data)
+- 2026-12-09  README: lead with in-ear monitors over WiFi (5 GHz, a stage-only network); latency not claimed until measured

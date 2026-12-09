@@ -2,10 +2,11 @@
 
 ![Wedgeless](docs/images/banner.png)
 
-**Your band's phones become wireless in-ear monitors, and a multitrack player sits in the same mix.**
+**An in-ear monitor (IEM) app over WiFi: your band's phones become wireless in-ear monitors, and a multitrack player sits in
+the same mix.**
 
 Wedgeless runs on one Windows PC next to your audio interface. Every musician opens a web page on their own phone, picks their
-name and gets a personal mix in their ears over the stage WiFi. Nothing to install on the phones. The same engine plays
+name and gets a personal in-ear mix over the stage WiFi (5 GHz recommended). Nothing to install on the phones. The same engine plays
 multitrack backing tracks (click and guide to the band's ears, stems to the house) from a setlist.
 
 License: [AGPL-3.0](LICENSE). A commercial license is also available; see [License](#license).
@@ -15,6 +16,19 @@ License: [AGPL-3.0](LICENSE). A commercial license is also available; see [Licen
 I wanted an easy, fully featured in-ear monitor software solution with a few extras, such as multitrack playing, so I could
 play with a band, live, and have a fuller, polished, production sound. The other options were expensive for being just
 software, so I created my own.
+
+## In-ear monitors over WiFi
+
+The PC sends each musician's own mix to their phone over the band's WiFi, one stream per phone (WebRTC over UDP, with a
+WebSocket fallback). The phone plays it in the browser into wired earbuds.
+
+- **Use a 5 GHz network that only the stage uses**, with the PC on a cable to the router. The desk's Network check page tells
+  you what to fix. What tends to help: WMM (voice priority) on, a fixed channel that is not a DFS channel, 20 MHz width, and no
+  internet or video traffic on that network. Plan on about 8 phones per 5 GHz radio until you have tested more.
+- **Wired earbuds.** Bluetooth adds far more delay than WiFi does.
+- **Keep the phone's screen on** and the page in front while you play.
+- **Latency:** the desk shows each phone's own estimate live, so you can check your setup. The whole path from the mixer to the
+  ear has not been measured yet; results and the method will be published here when it has.
 
 ## What it does
 
